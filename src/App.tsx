@@ -152,8 +152,20 @@ function LoveBirdsWorkspace() {
       await signInWithGoogle();
       setDrawerOpen(false);
       showToast('Signed in to LoveBirds.');
-    } catch {
-      showToast('Sign-in was cancelled.');
+    } catch (err: unknown) {
+      const code =
+        err && typeof err === 'object' && 'code' in err
+          ? String((err as { code?: string }).code)
+          : '';
+      if (code === 'auth/unauthorized-domain') {
+        showToast(`Add ${window.location.hostname} to Firebase Authorized Domains.`);
+      } else if (code === 'auth/popup-blocked') {
+        showToast('Please allow popups for Google Sign-In.');
+      } else if (code === 'auth/popup-closed-by-user') {
+        showToast('Sign-in was cancelled.');
+      } else {
+        showToast('Google Sign-In failed. Check Firebase Auth settings.');
+      }
     }
   };
 

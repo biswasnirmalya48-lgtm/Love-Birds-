@@ -1,22 +1,5 @@
 import { User } from 'firebase/auth';
 import {
-  Timestamp,
-  collection,
-  deleteDoc,
-  doc,
-  getDoc,
-  getDocs,
-  limit,
-  onSnapshot,
-  orderBy,
-  query,
-  serverTimestamp,
-  setDoc,
-  updateDoc,
-  where,
-} from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '../firebase';
-import {
   BlindDateMessageItem,
   BlindDateRoomItem,
   BlindDateStatus,
@@ -27,23 +10,67 @@ import {
   WingmanVouchItem,
 } from '../types';
 
-function clampStr(val: string, max: number): string {
-  return val.trim().slice(0, max);
+/**
+ * Auth-only local storage persistence layer (zero paid Firestore calls, zero fake profiles).
+ * Stores only real Firebase-authenticated accounts and syncs live across open tabs.
+ */
+
+const STORAGE_KEYS = {
+  PROFILES: 'lovebirds_auth_profiles_v1',
+  SPARKS: 'lovebirds_auth_sparks_v1',
+  ROOMS: 'lovebirds_auth_rooms_v1',
+  MESSAGES: 'lovebirds_auth_messages_v1',
+  VOUCHES: 'lovebirds_auth_vouches_v1',
+} as const;
+
+type StoreEventKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];
+
+const listeners = new Map<StoreEventKey, Set<() => void>>();
+
+function notify(key: StoreEventKey) {
+  listeners.get(key)?.forEach((cb) => cb());
 }
 
-function timestampToMs(val: unknown): number {
-  if (val instanceof Timestamp) {
-    return val.toMillis();
+function subscribeKey(key: StoreEventKey, cb: () => void): () => void {
+  let set = listeners.get(key);
+  if (!set) {
+    set = new Set();
+    listeners.set(key, set);
   }
-  if (
-    val &&
-    typeof val === 'object' &&
-    'toMillis' in val &&
-    typeof (val as { toMillis: () => number }).toMillis === 'function'
-  ) {
-    return (val as { toMillis: () => number }).toMillis();
+  set.add(cb);
+
+  const onStorage = (ev: StorageEvent) => {
+    if (ev.key === key) cb();
+  };
+  window.addEventListener('storage', onStorage);
+
+  return () => {
+    set?.delete(cb);
+    window.removeEventListener('storage', onStorage);
+  };
+}
+
+function readJson<T>(key: StoreEventKey, fallback: T): T {
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
   }
-  return Date.now();
+}
+
+function writeJson<T>(key: StoreEventKey, value: T) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // ignore storage quota errors
+  }
+  notify(key);
+}
+
+function clampStr(val: string, max: number): string {
+  return val.trim().slice(0, max);
 }
 
 export function generateWingmanCode(uid: string, name: string): string {
@@ -61,84 +88,42 @@ export function generateWingmanCode(uid: string, name: string): string {
 
 export async function ensureUserDocuments(user: User): Promise<PublicProfile> {
   const uid = user.uid;
-  const publicPath = `publicProfiles/${uid}`;
-  const privatePath = `privateAccounts/${uid}`;
-
-  try {
-    const privateRef = doc(db, 'privateAccounts', uid);
-    const privateSnap = await getDoc(privateRef);
-    if (!privateSnap.exists()) {
-      await setDoc(privateRef, {
-        uid,
-        email: clampStr(user.email || 'member@lovebirds.app', 160),
-        completedOnboarding: false,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-    }
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, privatePath);
+  const profiles = readJson<Record<string, PublicProfile>>(STORAGE_KEYS.PROFILES, {});
+  const existing = profiles[uid];
+  if (existing) {
+    return existing;
   }
 
-  try {
-    const publicRef = doc(db, 'publicProfiles', uid);
-    const publicSnap = await getDoc(publicRef);
-    if (publicSnap.exists()) {
-      const data = publicSnap.data();
-      return {
-        uid: data.uid,
-        displayName: data.displayName,
-        age: data.age,
-        city: data.city,
-        profession: data.profession,
-        bio: data.bio,
-        voicePromptTitle: data.voicePromptTitle,
-        voiceTranscript: data.voiceTranscript,
-        interests: Array.isArray(data.interests) ? data.interests : [],
-        portraitKey: data.portraitKey || 'member',
-        photoUrl: data.photoUrl || '',
-        wingmanCode: data.wingmanCode,
-        isDiscoverable: Boolean(data.isDiscoverable),
-      };
-    }
+  const rawName = clampStr(
+    user.displayName || 'LoveBirds Member',
+    VALIDATION_LIMITS.DISPLAY_NAME_MAX
+  );
+  const displayName = rawName.length >= 2 ? rawName : 'LoveBirds Member';
+  const wingmanCode = generateWingmanCode(uid, displayName);
+  const photoUrl =
+    user.photoURL && user.photoURL.startsWith('https://')
+      ? user.photoURL.slice(0, 400)
+      : '';
 
-    const rawName = clampStr(
-      user.displayName || 'LoveBirds Member',
-      VALIDATION_LIMITS.DISPLAY_NAME_MAX
-    );
-    const displayName = rawName.length >= 2 ? rawName : 'LoveBirds Member';
-    const wingmanCode = generateWingmanCode(uid, displayName);
-    const photoUrl =
-      user.photoURL && user.photoURL.startsWith('https://')
-        ? user.photoURL.slice(0, 400)
-        : '';
+  const initialProfile: PublicProfile = {
+    uid,
+    displayName,
+    age: 25,
+    city: 'Your City',
+    profession: 'LoveBirds Member',
+    bio: '',
+    voicePromptTitle: '',
+    voiceTranscript: '',
+    interests: [],
+    portraitKey: 'member',
+    photoUrl,
+    wingmanCode,
+    isDiscoverable: true,
+  };
 
-    const initialProfile: PublicProfile = {
-      uid,
-      displayName,
-      age: 25,
-      city: 'Your City',
-      profession: 'LoveBirds Member',
-      bio: '',
-      voicePromptTitle: '',
-      voiceTranscript: '',
-      interests: [],
-      portraitKey: 'member',
-      photoUrl,
-      wingmanCode,
-      isDiscoverable: true,
-    };
-
-    await setDoc(publicRef, {
-      ...initialProfile,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
-
-    return initialProfile;
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, publicPath);
-  }
+  profiles[uid] = initialProfile;
+  writeJson(STORAGE_KEYS.PROFILES, profiles);
+  return initialProfile;
 }
 
 export async function updateUserPublicProfile(
@@ -155,7 +140,10 @@ export async function updateUserPublicProfile(
     isDiscoverable: boolean;
   }
 ): Promise<void> {
-  const path = `publicProfiles/${uid}`;
+  const profiles = readJson<Record<string, PublicProfile>>(STORAGE_KEYS.PROFILES, {});
+  const current = profiles[uid];
+  if (!current) return;
+
   const cleanInterests = updates.interests
     .map((item) => clampStr(item, VALIDATION_LIMITS.INTEREST_MAX))
     .filter((item) => item.length > 0)
@@ -166,142 +154,65 @@ export async function updateUserPublicProfile(
   const cleanCity = clampStr(updates.city, VALIDATION_LIMITS.CITY_MAX);
   const cleanProfession = clampStr(updates.profession, VALIDATION_LIMITS.PROFESSION_MAX);
 
-  try {
-    await updateDoc(doc(db, 'publicProfiles', uid), {
-      displayName: cleanName.length >= 2 ? cleanName : 'LoveBirds Member',
-      age: safeAge,
-      city: cleanCity.length >= 2 ? cleanCity : 'Your City',
-      profession: cleanProfession.length >= 2 ? cleanProfession : 'Member',
-      bio: clampStr(updates.bio, VALIDATION_LIMITS.BIO_MAX),
-      voicePromptTitle: clampStr(updates.voicePromptTitle, VALIDATION_LIMITS.VOICE_TITLE_MAX),
-      voiceTranscript: clampStr(updates.voiceTranscript, VALIDATION_LIMITS.VOICE_TRANSCRIPT_MAX),
-      interests: cleanInterests,
-      portraitKey: 'member',
-      isDiscoverable: Boolean(updates.isDiscoverable),
-      updatedAt: serverTimestamp(),
-    });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.UPDATE, path);
-  }
+  profiles[uid] = {
+    ...current,
+    displayName: cleanName.length >= 2 ? cleanName : 'LoveBirds Member',
+    age: safeAge,
+    city: cleanCity.length >= 2 ? cleanCity : 'Your City',
+    profession: cleanProfession.length >= 2 ? cleanProfession : 'Member',
+    bio: clampStr(updates.bio, VALIDATION_LIMITS.BIO_MAX),
+    voicePromptTitle: clampStr(updates.voicePromptTitle, VALIDATION_LIMITS.VOICE_TITLE_MAX),
+    voiceTranscript: clampStr(updates.voiceTranscript, VALIDATION_LIMITS.VOICE_TRANSCRIPT_MAX),
+    interests: cleanInterests,
+    portraitKey: 'member',
+    isDiscoverable: Boolean(updates.isDiscoverable),
+  };
+
+  writeJson(STORAGE_KEYS.PROFILES, profiles);
 }
 
 export function subscribeDiscoverableProfiles(
   currentUid: string,
   onUpdate: (profiles: PublicProfile[]) => void
 ): () => void {
-  const path = 'publicProfiles';
-  const q = query(
-    collection(db, path),
-    where('isDiscoverable', '==', true),
-    limit(40)
-  );
-  return onSnapshot(
-    q,
-    (snap) => {
-      const profiles = snap.docs
-        .map((d) => {
-          const data = d.data();
-          return {
-            uid: data.uid,
-            displayName: data.displayName,
-            age: data.age,
-            city: data.city,
-            profession: data.profession,
-            bio: data.bio,
-            voicePromptTitle: data.voicePromptTitle,
-            voiceTranscript: data.voiceTranscript,
-            interests: Array.isArray(data.interests) ? data.interests : [],
-            portraitKey: data.portraitKey || 'member',
-            photoUrl: data.photoUrl || '',
-            wingmanCode: data.wingmanCode,
-            isDiscoverable: Boolean(data.isDiscoverable),
-          } as PublicProfile;
-        })
-        .filter((p) => p.uid !== currentUid);
-      onUpdate(profiles);
-    },
-    (error) => {
-      handleFirestoreError(error, OperationType.LIST, path);
-    }
-  );
+  const emit = () => {
+    const profiles = readJson<Record<string, PublicProfile>>(STORAGE_KEYS.PROFILES, {});
+    const list = Object.values(profiles).filter(
+      (p) => p.isDiscoverable && p.uid !== currentUid
+    );
+    onUpdate(list);
+  };
+  emit();
+  return subscribeKey(STORAGE_KEYS.PROFILES, emit);
 }
 
-export async function lookupProfileByWingmanCode(code: string): Promise<PublicProfile | null> {
+export async function lookupProfileByWingmanCode(
+  code: string
+): Promise<PublicProfile | null> {
   const normalized = code.trim().toUpperCase();
   if (!VALIDATION_LIMITS.WINGMAN_CODE_REGEX.test(normalized)) {
     return null;
   }
-  const path = 'publicProfiles';
-  try {
-    const q = query(
-      collection(db, path),
-      where('isDiscoverable', '==', true),
-      where('wingmanCode', '==', normalized),
-      limit(1)
-    );
-    const snap = await getDocs(q);
-    if (snap.empty) return null;
-    const data = snap.docs[0].data();
-    return {
-      uid: data.uid,
-      displayName: data.displayName,
-      age: data.age,
-      city: data.city,
-      profession: data.profession,
-      bio: data.bio,
-      voicePromptTitle: data.voicePromptTitle,
-      voiceTranscript: data.voiceTranscript,
-      interests: Array.isArray(data.interests) ? data.interests : [],
-      portraitKey: data.portraitKey || 'member',
-      photoUrl: data.photoUrl || '',
-      wingmanCode: data.wingmanCode,
-      isDiscoverable: Boolean(data.isDiscoverable),
-    };
-  } catch (error) {
-    handleFirestoreError(error, OperationType.LIST, path);
-  }
+  const profiles = readJson<Record<string, PublicProfile>>(STORAGE_KEYS.PROFILES, {});
+  const found = Object.values(profiles).find(
+    (p) => p.isDiscoverable && p.wingmanCode.toUpperCase() === normalized
+  );
+  return found || null;
 }
 
 export function subscribeUserSparks(
   uid: string,
   onUpdate: (sparks: SparkItem[]) => void
 ): () => void {
-  const path = 'sparks';
-  const q = query(
-    collection(db, path),
-    where('participantIds', 'array-contains', uid),
-    limit(40)
-  );
-  return onSnapshot(
-    q,
-    (snap) => {
-      const items: SparkItem[] = snap.docs
-        .map((d) => {
-          const data = d.data();
-          return {
-            id: d.id,
-            ownerId: data.ownerId,
-            participantIds: data.participantIds || [],
-            targetId: data.targetId,
-            targetName: data.targetName,
-            targetCity: data.targetCity,
-            targetPortraitKey: data.targetPortraitKey,
-            isCommunityProfile: Boolean(data.isCommunityProfile),
-            status: data.status as SparkStatus,
-            revealProgress: Number(data.revealProgress || 0),
-            extendedOnce: Boolean(data.extendedOnce),
-            expiresAtMs: Number(data.expiresAtMs || Date.now() + 86400000),
-            createdAtMs: timestampToMs(data.createdAt),
-          };
-        })
-        .filter((item) => !item.isCommunityProfile);
-      items.sort((a, b) => b.createdAtMs - a.createdAtMs);
-      onUpdate(items);
-    },
-    (error) => {
-      handleFirestoreError(error, OperationType.LIST, path);
-    }
-  );
+  const emit = () => {
+    const all = readJson<SparkItem[]>(STORAGE_KEYS.SPARKS, []);
+    const mine = all
+      .filter((s) => s.participantIds.includes(uid) && !s.isCommunityProfile)
+      .sort((a, b) => b.createdAtMs - a.createdAtMs);
+    onUpdate(mine);
+  };
+  emit();
+  return subscribeKey(STORAGE_KEYS.SPARKS, emit);
 }
 
 export async function createSparkDoc(
@@ -309,10 +220,8 @@ export async function createSparkDoc(
   target: PublicProfile
 ): Promise<SparkItem> {
   const sparkId = `spark_${ownerId.slice(0, 10)}_${target.uid.slice(0, 14)}_${Date.now().toString(36)}`;
-  const path = `sparks/${sparkId}`;
-  const expiresAtMs = Date.now() + 24 * 60 * 60 * 1000;
-
-  const payload = {
+  const item: SparkItem = {
+    id: sparkId,
     ownerId,
     participantIds: [ownerId, target.uid],
     targetId: target.uid,
@@ -320,49 +229,32 @@ export async function createSparkDoc(
     targetCity: clampStr(target.city, 60),
     targetPortraitKey: 'member',
     isCommunityProfile: false,
-    status: 'active' as SparkStatus,
+    status: 'active',
     revealProgress: 10,
     extendedOnce: false,
-    expiresAtMs,
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
+    expiresAtMs: Date.now() + 24 * 60 * 60 * 1000,
+    createdAtMs: Date.now(),
   };
 
-  try {
-    await setDoc(doc(db, 'sparks', sparkId), payload);
-    return {
-      id: sparkId,
-      ownerId,
-      participantIds: [ownerId, target.uid],
-      targetId: target.uid,
-      targetName: payload.targetName,
-      targetCity: payload.targetCity,
-      targetPortraitKey: 'member',
-      isCommunityProfile: false,
-      status: 'active',
-      revealProgress: 10,
-      extendedOnce: false,
-      expiresAtMs,
-      createdAtMs: Date.now(),
-    };
-  } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, path);
-  }
+  const all = readJson<SparkItem[]>(STORAGE_KEYS.SPARKS, []);
+  all.unshift(item);
+  writeJson(STORAGE_KEYS.SPARKS, all);
+  return item;
 }
 
 export async function extendSparkOnce(spark: SparkItem): Promise<void> {
   if (spark.extendedOnce || spark.status !== 'active') return;
-  const path = `sparks/${spark.id}`;
-  const nextExpiry = spark.expiresAtMs + 6 * 60 * 60 * 1000;
-  try {
-    await updateDoc(doc(db, 'sparks', spark.id), {
-      extendedOnce: true,
-      expiresAtMs: nextExpiry,
-      updatedAt: serverTimestamp(),
-    });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.UPDATE, path);
-  }
+  const all = readJson<SparkItem[]>(STORAGE_KEYS.SPARKS, []);
+  const next = all.map((s) =>
+    s.id === spark.id
+      ? {
+          ...s,
+          extendedOnce: true,
+          expiresAtMs: s.expiresAtMs + 6 * 60 * 60 * 1000,
+        }
+      : s
+  );
+  writeJson(STORAGE_KEYS.SPARKS, next);
 }
 
 export async function updateSparkProgressOrStatus(
@@ -370,58 +262,32 @@ export async function updateSparkProgressOrStatus(
   revealProgress: number,
   status: SparkStatus
 ): Promise<void> {
-  const path = `sparks/${sparkId}`;
-  try {
-    await updateDoc(doc(db, 'sparks', sparkId), {
-      revealProgress: Math.max(0, Math.min(100, Math.round(revealProgress))),
-      status,
-      updatedAt: serverTimestamp(),
-    });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.UPDATE, path);
-  }
+  const all = readJson<SparkItem[]>(STORAGE_KEYS.SPARKS, []);
+  const next = all.map((s) =>
+    s.id === sparkId
+      ? {
+          ...s,
+          revealProgress: Math.max(0, Math.min(100, Math.round(revealProgress))),
+          status,
+        }
+      : s
+  );
+  writeJson(STORAGE_KEYS.SPARKS, next);
 }
 
 export function subscribeUserBlindDates(
   uid: string,
   onUpdate: (rooms: BlindDateRoomItem[]) => void
 ): () => void {
-  const path = 'blindDates';
-  const q = query(
-    collection(db, path),
-    where('participantIds', 'array-contains', uid),
-    limit(30)
-  );
-  return onSnapshot(
-    q,
-    (snap) => {
-      const rooms: BlindDateRoomItem[] = snap.docs
-        .map((d) => {
-          const data = d.data();
-          return {
-            id: d.id,
-            ownerId: data.ownerId,
-            participantIds: data.participantIds || [],
-            partnerId: data.partnerId,
-            partnerName: data.partnerName,
-            partnerPortraitKey: data.partnerPortraitKey,
-            isCommunityProfile: Boolean(data.isCommunityProfile),
-            sparkId: data.sparkId || '',
-            status: data.status as BlindDateStatus,
-            revealLevel: Number(data.revealLevel || 0),
-            dilemmasCompleted: Number(data.dilemmasCompleted || 0),
-            messageCount: Number(data.messageCount || 0),
-            createdAtMs: timestampToMs(data.createdAt),
-          };
-        })
-        .filter((room) => !room.isCommunityProfile);
-      rooms.sort((a, b) => b.createdAtMs - a.createdAtMs);
-      onUpdate(rooms);
-    },
-    (error) => {
-      handleFirestoreError(error, OperationType.LIST, path);
-    }
-  );
+  const emit = () => {
+    const all = readJson<BlindDateRoomItem[]>(STORAGE_KEYS.ROOMS, []);
+    const mine = all
+      .filter((r) => r.participantIds.includes(uid) && !r.isCommunityProfile)
+      .sort((a, b) => b.createdAtMs - a.createdAtMs);
+    onUpdate(mine);
+  };
+  emit();
+  return subscribeKey(STORAGE_KEYS.ROOMS, emit);
 }
 
 export async function createBlindDateRoomDoc(
@@ -430,10 +296,10 @@ export async function createBlindDateRoomDoc(
   sparkId = ''
 ): Promise<BlindDateRoomItem> {
   const roomId = `room_${ownerId.slice(0, 10)}_${partner.uid.slice(0, 14)}_${Date.now().toString(36)}`;
-  const path = `blindDates/${roomId}`;
   const cleanSparkId = VALIDATION_LIMITS.ID_REGEX.test(sparkId) ? sparkId : '';
 
-  const payload = {
+  const room: BlindDateRoomItem = {
+    id: roomId,
     ownerId,
     participantIds: [ownerId, partner.uid],
     partnerId: partner.uid,
@@ -441,34 +307,17 @@ export async function createBlindDateRoomDoc(
     partnerPortraitKey: 'member',
     isCommunityProfile: false,
     sparkId: cleanSparkId,
-    status: 'live' as BlindDateStatus,
+    status: 'live',
     revealLevel: 10,
     dilemmasCompleted: 0,
     messageCount: 0,
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
+    createdAtMs: Date.now(),
   };
 
-  try {
-    await setDoc(doc(db, 'blindDates', roomId), payload);
-    return {
-      id: roomId,
-      ownerId,
-      participantIds: [ownerId, partner.uid],
-      partnerId: partner.uid,
-      partnerName: payload.partnerName,
-      partnerPortraitKey: 'member',
-      isCommunityProfile: false,
-      sparkId: cleanSparkId,
-      status: 'live',
-      revealLevel: 10,
-      dilemmasCompleted: 0,
-      messageCount: 0,
-      createdAtMs: Date.now(),
-    };
-  } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, path);
-  }
+  const all = readJson<BlindDateRoomItem[]>(STORAGE_KEYS.ROOMS, []);
+  all.unshift(room);
+  writeJson(STORAGE_KEYS.ROOMS, all);
+  return room;
 }
 
 export async function updateBlindDateRoomDoc(
@@ -480,52 +329,32 @@ export async function updateBlindDateRoomDoc(
     status: BlindDateStatus;
   }
 ): Promise<void> {
-  const path = `blindDates/${roomId}`;
-  try {
-    await updateDoc(doc(db, 'blindDates', roomId), {
-      revealLevel: Math.max(0, Math.min(100, Math.round(updates.revealLevel))),
-      dilemmasCompleted: Math.max(0, Math.min(20, Math.round(updates.dilemmasCompleted))),
-      messageCount: Math.max(0, Math.min(500, Math.round(updates.messageCount))),
-      status: updates.status,
-      updatedAt: serverTimestamp(),
-    });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.UPDATE, path);
-  }
+  const all = readJson<BlindDateRoomItem[]>(STORAGE_KEYS.ROOMS, []);
+  const next = all.map((r) =>
+    r.id === roomId
+      ? {
+          ...r,
+          revealLevel: Math.max(0, Math.min(100, Math.round(updates.revealLevel))),
+          dilemmasCompleted: Math.max(0, Math.min(20, Math.round(updates.dilemmasCompleted))),
+          messageCount: Math.max(0, Math.min(500, Math.round(updates.messageCount))),
+          status: updates.status,
+        }
+      : r
+  );
+  writeJson(STORAGE_KEYS.ROOMS, next);
 }
 
 export function subscribeRoomMessages(
   roomId: string,
   onUpdate: (messages: BlindDateMessageItem[]) => void
 ): () => void {
-  const path = `blindDates/${roomId}/messages`;
-  const q = query(
-    collection(db, 'blindDates', roomId, 'messages'),
-    orderBy('createdAt', 'asc'),
-    limit(100)
-  );
-  return onSnapshot(
-    q,
-    (snap) => {
-      const items: BlindDateMessageItem[] = snap.docs.map((d) => {
-        const data = d.data();
-        return {
-          id: d.id,
-          roomId: data.roomId,
-          authorUid: data.authorUid,
-          senderRole: data.senderRole === 'system' ? 'system' : 'user',
-          senderName: data.senderName,
-          text: data.text,
-          kind: data.kind,
-          createdAtMs: timestampToMs(data.createdAt),
-        };
-      });
-      onUpdate(items);
-    },
-    (error) => {
-      handleFirestoreError(error, OperationType.LIST, path);
-    }
-  );
+  const emit = () => {
+    const map = readJson<Record<string, BlindDateMessageItem[]>>(STORAGE_KEYS.MESSAGES, {});
+    const list = (map[roomId] || []).slice().sort((a, b) => a.createdAtMs - b.createdAtMs);
+    onUpdate(list);
+  };
+  emit();
+  return subscribeKey(STORAGE_KEYS.MESSAGES, emit);
 }
 
 export async function addBlindDateMessageDoc(
@@ -536,60 +365,39 @@ export async function addBlindDateMessageDoc(
   text: string,
   kind: 'chat' | 'dilemma' | 'system'
 ): Promise<void> {
-  const messageId = `msg_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
-  const path = `blindDates/${roomId}/messages/${messageId}`;
   const cleanText = clampStr(text, VALIDATION_LIMITS.MESSAGE_MAX);
   if (!cleanText) return;
 
-  try {
-    await setDoc(doc(db, 'blindDates', roomId, 'messages', messageId), {
-      roomId,
-      authorUid,
-      senderRole,
-      senderName: clampStr(senderName, 60) || 'Member',
-      text: cleanText,
-      kind,
-      createdAt: serverTimestamp(),
-    });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, path);
-  }
+  const message: BlindDateMessageItem = {
+    id: `msg_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`,
+    roomId,
+    authorUid,
+    senderRole,
+    senderName: clampStr(senderName, 60) || 'Member',
+    text: cleanText,
+    kind,
+    createdAtMs: Date.now(),
+  };
+
+  const map = readJson<Record<string, BlindDateMessageItem[]>>(STORAGE_KEYS.MESSAGES, {});
+  const list = map[roomId] || [];
+  list.push(message);
+  map[roomId] = list.slice(-100);
+  writeJson(STORAGE_KEYS.MESSAGES, map);
 }
 
 export function subscribePublicVouches(
   onUpdate: (vouches: WingmanVouchItem[]) => void
 ): () => void {
-  const path = 'vouches';
-  const q = query(
-    collection(db, path),
-    where('isPublic', '==', true),
-    limit(50)
-  );
-  return onSnapshot(
-    q,
-    (snap) => {
-      const items: WingmanVouchItem[] = snap.docs.map((d) => {
-        const data = d.data();
-        return {
-          id: d.id,
-          authorId: data.authorId,
-          authorName: data.authorName,
-          targetUserId: data.targetUserId,
-          targetWingmanCode: data.targetWingmanCode,
-          relationship: data.relationship,
-          endorsementTag: data.endorsementTag,
-          note: data.note,
-          isPublic: Boolean(data.isPublic),
-          createdAtMs: timestampToMs(data.createdAt),
-        };
-      });
-      items.sort((a, b) => b.createdAtMs - a.createdAtMs);
-      onUpdate(items);
-    },
-    (error) => {
-      handleFirestoreError(error, OperationType.LIST, path);
-    }
-  );
+  const emit = () => {
+    const all = readJson<WingmanVouchItem[]>(STORAGE_KEYS.VOUCHES, []);
+    const sorted = all
+      .filter((v) => v.isPublic)
+      .sort((a, b) => b.createdAtMs - a.createdAtMs);
+    onUpdate(sorted);
+  };
+  emit();
+  return subscribeKey(STORAGE_KEYS.VOUCHES, emit);
 }
 
 export async function createWingmanVouchDoc(params: {
@@ -601,31 +409,28 @@ export async function createWingmanVouchDoc(params: {
   endorsementTag: string;
   note: string;
 }): Promise<void> {
-  const vouchId = `vouch_${params.authorId.slice(0, 10)}_${Date.now().toString(36)}`;
-  const path = `vouches/${vouchId}`;
+  const vouch: WingmanVouchItem = {
+    id: `vouch_${params.authorId.slice(0, 10)}_${Date.now().toString(36)}`,
+    authorId: params.authorId,
+    authorName: clampStr(params.authorName, VALIDATION_LIMITS.DISPLAY_NAME_MAX),
+    targetUserId: params.targetUserId,
+    targetWingmanCode: params.targetWingmanCode.trim().toUpperCase(),
+    relationship: clampStr(params.relationship, VALIDATION_LIMITS.VOUCH_RELATIONSHIP_MAX),
+    endorsementTag: clampStr(params.endorsementTag, VALIDATION_LIMITS.VOUCH_TAG_MAX),
+    note: clampStr(params.note, VALIDATION_LIMITS.VOUCH_NOTE_MAX),
+    isPublic: true,
+    createdAtMs: Date.now(),
+  };
 
-  try {
-    await setDoc(doc(db, 'vouches', vouchId), {
-      authorId: params.authorId,
-      authorName: clampStr(params.authorName, VALIDATION_LIMITS.DISPLAY_NAME_MAX),
-      targetUserId: params.targetUserId,
-      targetWingmanCode: params.targetWingmanCode.trim().toUpperCase(),
-      relationship: clampStr(params.relationship, VALIDATION_LIMITS.VOUCH_RELATIONSHIP_MAX),
-      endorsementTag: clampStr(params.endorsementTag, VALIDATION_LIMITS.VOUCH_TAG_MAX),
-      note: clampStr(params.note, VALIDATION_LIMITS.VOUCH_NOTE_MAX),
-      isPublic: true,
-      createdAt: serverTimestamp(),
-    });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, path);
-  }
+  const all = readJson<WingmanVouchItem[]>(STORAGE_KEYS.VOUCHES, []);
+  all.unshift(vouch);
+  writeJson(STORAGE_KEYS.VOUCHES, all);
 }
 
 export async function deleteWingmanVouchDoc(vouchId: string): Promise<void> {
-  const path = `vouches/${vouchId}`;
-  try {
-    await deleteDoc(doc(db, 'vouches', vouchId));
-  } catch (error) {
-    handleFirestoreError(error, OperationType.DELETE, path);
-  }
+  const all = readJson<WingmanVouchItem[]>(STORAGE_KEYS.VOUCHES, []);
+  writeJson(
+    STORAGE_KEYS.VOUCHES,
+    all.filter((v) => v.id !== vouchId)
+  );
 }
