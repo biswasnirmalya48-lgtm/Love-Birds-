@@ -1,9 +1,3 @@
-interface SignedInUser {
-  uid: string;
-  email: string | null;
-  displayName: string | null;
-  photoURL: string | null;
-}
 import {
   BlindDateMessageItem,
   BlindDateRoomItem,
@@ -14,68 +8,201 @@ import {
   VALIDATION_LIMITS,
   WingmanVouchItem,
 } from '../types';
+import { ensureRealtimeAuth, supabase } from './supabaseClient';
 
 /**
- * Auth-only local storage persistence layer (zero paid Firestore calls, zero fake profiles).
- * Stores only real Firebase-authenticated accounts and syncs live across open tabs.
+ * Shared Supabase persistence layer.
+ *
+ * Auth is Clerk only. Every request carries a Clerk session token, and the
+ * database rules (row level security) use the Clerk user id from that token.
+ * Data is shared between all users, so two different accounts can see the
+ * same room and exchange messages.
  */
 
-const STORAGE_KEYS = {
-  PROFILES: 'lovebirds_auth_profiles_v1',
-  SPARKS: 'lovebirds_auth_sparks_v1',
-  ROOMS: 'lovebirds_auth_rooms_v1',
-  MESSAGES: 'lovebirds_auth_messages_v1',
-  VOUCHES: 'lovebirds_auth_vouches_v1',
-} as const;
-
-type StoreEventKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];
-
-const listeners = new Map<StoreEventKey, Set<() => void>>();
-
-function notify(key: StoreEventKey) {
-  listeners.get(key)?.forEach((cb) => cb());
+interface SignedInUser {
+  uid: string;
+  email: string | null;
+  displayName: string | null;
+  photoURL: string | null;
 }
 
-function subscribeKey(key: StoreEventKey, cb: () => void): () => void {
-  let set = listeners.get(key);
-  if (!set) {
-    set = new Set();
-    listeners.set(key, set);
-  }
-  set.add(cb);
+type ProfileRow = {
+  uid: string;
+  display_name: string;
+  age: number;
+  city: string;
+  profession: string;
+  bio: string;
+  voice_prompt_title: string;
+  voice_transcript: string;
+  interests: string[] | null;
+  portrait_key: string;
+  photo_url: string;
+  wingman_code: string;
+  is_discoverable: boolean;
+};
 
-  const onStorage = (ev: StorageEvent) => {
-    if (ev.key === key) cb();
-  };
-  window.addEventListener('storage', onStorage);
+type SparkRow = {
+  id: string;
+  owner_id: string;
+  participant_ids: string[] | null;
+  target_id: string;
+  target_name: string;
+  target_city: string;
+  target_portrait_key: string;
+  is_community_profile: boolean;
+  status: string;
+  reveal_progress: number;
+  extended_once: boolean;
+  expires_at_ms: number;
+  created_at_ms: number;
+};
 
-  return () => {
-    set?.delete(cb);
-    window.removeEventListener('storage', onStorage);
-  };
-}
+type RoomRow = {
+  id: string;
+  owner_id: string;
+  participant_ids: string[] | null;
+  partner_id: string;
+  partner_name: string;
+  partner_portrait_key: string;
+  is_community_profile: boolean;
+  spark_id: string;
+  status: string;
+  reveal_level: number;
+  dilemmas_completed: number;
+  message_count: number;
+  created_at_ms: number;
+};
 
-function readJson<T>(key: StoreEventKey, fallback: T): T {
-  try {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) return fallback;
-    return JSON.parse(raw) as T;
-  } catch {
-    return fallback;
-  }
-}
+type MessageRow = {
+  id: string;
+  room_id: string;
+  author_uid: string;
+  sender_role: string;
+  sender_name: string;
+  text: string;
+  kind: string;
+  created_at_ms: number;
+};
 
-function writeJson<T>(key: StoreEventKey, value: T) {
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // ignore storage quota errors
-  }
-  notify(key);
-}
+type VouchRow = {
+  id: string;
+  author_id: string;
+  author_name: string;
+  target_user_id: string;
+  target_wingman_code: string;
+  relationship: string;
+  endorsement_tag: string;
+  note: string;
+  is_public: boolean;
+  created_at_ms: number;
+};
 
 function clampStr(val: string, max: number): string {
   return val.trim().slice(0, max);
+}
+
+function toPublicProfile(row: ProfileRow): PublicProfile {
+  return {
+    uid: row.uid,
+    displayName: row.display_name,
+    age: row.age,
+    city: row.city,
+    profession: row.profession,
+    bio: row.bio,
+    voicePromptTitle: row.voice_prompt_title,
+    voiceTranscript: row.voice_transcript,
+    interests: Array.isArray(row.interests) ? row.interests : [],
+    portraitKey: row.portrait_key,
+    photoUrl: row.photo_url,
+    wingmanCode: row.wingman_code,
+    isDiscoverable: row.is_discoverable,
+  };
+}
+
+function toSparkItem(row: SparkRow): SparkItem {
+  return {
+    id: row.id,
+    ownerId: row.owner_id,
+    participantIds: Array.isArray(row.participant_ids) ? row.participant_ids : [],
+    targetId: row.target_id,
+    targetName: row.target_name,
+    targetCity: row.target_city,
+    targetPortraitKey: row.target_portrait_key,
+    isCommunityProfile: row.is_community_profile,
+    status: row.status as SparkStatus,
+    revealProgress: row.reveal_progress,
+    extendedOnce: row.extended_once,
+    expiresAtMs: Number(row.expires_at_ms),
+    createdAtMs: Number(row.created_at_ms),
+  };
+}
+
+function toRoomItem(row: RoomRow): BlindDateRoomItem {
+  return {
+    id: row.id,
+    ownerId: row.owner_id,
+    participantIds: Array.isArray(row.participant_ids) ? row.participant_ids : [],
+    partnerId: row.partner_id,
+    partnerName: row.partner_name,
+    partnerPortraitKey: row.partner_portrait_key,
+    isCommunityProfile: row.is_community_profile,
+    sparkId: row.spark_id,
+    status: row.status as BlindDateStatus,
+    revealLevel: row.reveal_level,
+    dilemmasCompleted: row.dilemmas_completed,
+    messageCount: row.message_count,
+    createdAtMs: Number(row.created_at_ms),
+  };
+}
+
+function toMessageItem(row: MessageRow): BlindDateMessageItem {
+  return {
+    id: row.id,
+    roomId: row.room_id,
+    authorUid: row.author_uid,
+    senderRole: row.sender_role === 'system' ? 'system' : 'user',
+    senderName: row.sender_name,
+    text: row.text,
+    kind: row.kind as 'chat' | 'dilemma' | 'system',
+    createdAtMs: Number(row.created_at_ms),
+  };
+}
+
+function toVouchItem(row: VouchRow): WingmanVouchItem {
+  return {
+    id: row.id,
+    authorId: row.author_id,
+    authorName: row.author_name,
+    targetUserId: row.target_user_id,
+    targetWingmanCode: row.target_wingman_code,
+    relationship: row.relationship,
+    endorsementTag: row.endorsement_tag,
+    note: row.note,
+    isPublic: row.is_public,
+    createdAtMs: Number(row.created_at_ms),
+  };
+}
+
+/** Subscribe to live table changes. Returns an unsubscribe function. */
+function watchTable(
+  name: string,
+  table: string,
+  filter: string | undefined,
+  onChange: () => void
+): () => void {
+  void ensureRealtimeAuth();
+  const ch = supabase
+    .channel(name)
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table, ...(filter ? { filter } : {}) },
+      () => onChange()
+    )
+    .subscribe();
+  return () => {
+    void supabase.removeChannel(ch);
+  };
 }
 
 export function generateWingmanCode(uid: string, name: string): string {
@@ -95,18 +222,20 @@ export async function ensureUserDocuments(
   user: SignedInUser
 ): Promise<PublicProfile> {
   const uid = user.uid;
-  const profiles = readJson<Record<string, PublicProfile>>(STORAGE_KEYS.PROFILES, {});
-  const existing = profiles[uid];
-  if (existing) {
-    return existing;
-  }
+
+  const existing = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('uid', uid)
+    .maybeSingle<ProfileRow>();
+
+  if (existing.data) return toPublicProfile(existing.data);
 
   const rawName = clampStr(
     user.displayName || 'LoveBirds Member',
     VALIDATION_LIMITS.DISPLAY_NAME_MAX
   );
   const displayName = rawName.length >= 2 ? rawName : 'LoveBirds Member';
-  const wingmanCode = generateWingmanCode(uid, displayName);
   const photoUrl =
     user.photoURL && user.photoURL.startsWith('https://')
       ? user.photoURL.slice(0, 400)
@@ -124,13 +253,41 @@ export async function ensureUserDocuments(
     interests: [],
     portraitKey: 'member',
     photoUrl,
-    wingmanCode,
+    wingmanCode: generateWingmanCode(uid, displayName),
     isDiscoverable: true,
   };
 
-  profiles[uid] = initialProfile;
-  writeJson(STORAGE_KEYS.PROFILES, profiles);
-  return initialProfile;
+  const inserted = await supabase
+    .from('profiles')
+    .upsert(
+      {
+        uid,
+        display_name: initialProfile.displayName,
+        age: initialProfile.age,
+        city: initialProfile.city,
+        profession: initialProfile.profession,
+        bio: initialProfile.bio,
+        voice_prompt_title: initialProfile.voicePromptTitle,
+        voice_transcript: initialProfile.voiceTranscript,
+        interests: initialProfile.interests,
+        portrait_key: initialProfile.portraitKey,
+        photo_url: initialProfile.photoUrl ?? '',
+        wingman_code: initialProfile.wingmanCode,
+        is_discoverable: initialProfile.isDiscoverable,
+      },
+      { onConflict: 'uid', ignoreDuplicates: true }
+    )
+    .select('*')
+    .maybeSingle<ProfileRow>();
+
+  if (inserted.data) return toPublicProfile(inserted.data);
+
+  const fallback = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('uid', uid)
+    .maybeSingle<ProfileRow>();
+  return fallback.data ? toPublicProfile(fallback.data) : initialProfile;
 }
 
 export async function updateUserPublicProfile(
@@ -147,10 +304,6 @@ export async function updateUserPublicProfile(
     isDiscoverable: boolean;
   }
 ): Promise<void> {
-  const profiles = readJson<Record<string, PublicProfile>>(STORAGE_KEYS.PROFILES, {});
-  const current = profiles[uid];
-  if (!current) return;
-
   const cleanInterests = updates.interests
     .map((item) => clampStr(item, VALIDATION_LIMITS.INTEREST_MAX))
     .filter((item) => item.length > 0)
@@ -161,36 +314,66 @@ export async function updateUserPublicProfile(
   const cleanCity = clampStr(updates.city, VALIDATION_LIMITS.CITY_MAX);
   const cleanProfession = clampStr(updates.profession, VALIDATION_LIMITS.PROFESSION_MAX);
 
-  profiles[uid] = {
-    ...current,
-    displayName: cleanName.length >= 2 ? cleanName : 'LoveBirds Member',
-    age: safeAge,
-    city: cleanCity.length >= 2 ? cleanCity : 'Your City',
-    profession: cleanProfession.length >= 2 ? cleanProfession : 'Member',
-    bio: clampStr(updates.bio, VALIDATION_LIMITS.BIO_MAX),
-    voicePromptTitle: clampStr(updates.voicePromptTitle, VALIDATION_LIMITS.VOICE_TITLE_MAX),
-    voiceTranscript: clampStr(updates.voiceTranscript, VALIDATION_LIMITS.VOICE_TRANSCRIPT_MAX),
-    interests: cleanInterests,
-    portraitKey: 'member',
-    isDiscoverable: Boolean(updates.isDiscoverable),
-  };
+  const { error } = await supabase
+    .from('profiles')
+    .update({
+      display_name: cleanName.length >= 2 ? cleanName : 'LoveBirds Member',
+      age: safeAge,
+      city: cleanCity.length >= 2 ? cleanCity : 'Your City',
+      profession: cleanProfession.length >= 2 ? cleanProfession : 'Member',
+      bio: clampStr(updates.bio, VALIDATION_LIMITS.BIO_MAX),
+      voice_prompt_title: clampStr(
+        updates.voicePromptTitle,
+        VALIDATION_LIMITS.VOICE_TITLE_MAX
+      ),
+      voice_transcript: clampStr(
+        updates.voiceTranscript,
+        VALIDATION_LIMITS.VOICE_TRANSCRIPT_MAX
+      ),
+      interests: cleanInterests,
+      portrait_key: 'member',
+      is_discoverable: Boolean(updates.isDiscoverable),
+      updated_at: new Date().toISOString(),
+    })
+    .eq('uid', uid);
 
-  writeJson(STORAGE_KEYS.PROFILES, profiles);
+  if (error) console.error('Failed saving profile:', error.message);
 }
 
 export function subscribeDiscoverableProfiles(
   currentUid: string,
   onUpdate: (profiles: PublicProfile[]) => void
 ): () => void {
-  const emit = () => {
-    const profiles = readJson<Record<string, PublicProfile>>(STORAGE_KEYS.PROFILES, {});
-    const list = Object.values(profiles).filter(
-      (p) => p.isDiscoverable && p.uid !== currentUid
-    );
-    onUpdate(list);
+  let alive = true;
+
+  const fetchProfiles = async () => {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('is_discoverable', true)
+      .neq('uid', currentUid)
+      .order('created_at', { ascending: false });
+    if (!alive) return;
+    if (error) {
+      console.error('Failed loading profiles:', error.message);
+      onUpdate([]);
+      return;
+    }
+    onUpdate((data as ProfileRow[]).map(toPublicProfile));
   };
-  emit();
-  return subscribeKey(STORAGE_KEYS.PROFILES, emit);
+
+  void fetchProfiles();
+  const unwatch = watchTable(
+    `profiles-${currentUid}`,
+    'profiles',
+    undefined,
+    () => void fetchProfiles()
+  );
+
+  return () => {
+    alive = false;
+    unwatch();
+  };
 }
 
 export async function lookupProfileByWingmanCode(
@@ -200,26 +383,48 @@ export async function lookupProfileByWingmanCode(
   if (!VALIDATION_LIMITS.WINGMAN_CODE_REGEX.test(normalized)) {
     return null;
   }
-  const profiles = readJson<Record<string, PublicProfile>>(STORAGE_KEYS.PROFILES, {});
-  const found = Object.values(profiles).find(
-    (p) => p.isDiscoverable && p.wingmanCode.toUpperCase() === normalized
-  );
-  return found || null;
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('wingman_code', normalized)
+    .eq('is_discoverable', true)
+    .maybeSingle<ProfileRow>();
+  if (error || !data) return null;
+  return toPublicProfile(data);
 }
 
 export function subscribeUserSparks(
   uid: string,
   onUpdate: (sparks: SparkItem[]) => void
 ): () => void {
-  const emit = () => {
-    const all = readJson<SparkItem[]>(STORAGE_KEYS.SPARKS, []);
-    const mine = all
-      .filter((s) => s.participantIds.includes(uid) && !s.isCommunityProfile)
-      .sort((a, b) => b.createdAtMs - a.createdAtMs);
-    onUpdate(mine);
+  let alive = true;
+
+  const fetchSparks = async () => {
+    const { data, error } = await supabase
+      .from('sparks')
+      .select('*')
+      .contains('participant_ids', [uid])
+      .order('created_at_ms', { ascending: false });
+    if (!alive) return;
+    if (error) {
+      console.error('Failed loading sparks:', error.message);
+      onUpdate([]);
+      return;
+    }
+    onUpdate(
+      (data as SparkRow[])
+        .map(toSparkItem)
+        .filter((s) => !s.isCommunityProfile)
+    );
   };
-  emit();
-  return subscribeKey(STORAGE_KEYS.SPARKS, emit);
+
+  void fetchSparks();
+  const unwatch = watchTable(`sparks-${uid}`, 'sparks', undefined, () => void fetchSparks());
+
+  return () => {
+    alive = false;
+    unwatch();
+  };
 }
 
 export async function createSparkDoc(
@@ -243,25 +448,36 @@ export async function createSparkDoc(
     createdAtMs: Date.now(),
   };
 
-  const all = readJson<SparkItem[]>(STORAGE_KEYS.SPARKS, []);
-  all.unshift(item);
-  writeJson(STORAGE_KEYS.SPARKS, all);
+  const { error } = await supabase.from('sparks').insert({
+    id: item.id,
+    owner_id: item.ownerId,
+    participant_ids: item.participantIds,
+    target_id: item.targetId,
+    target_name: item.targetName,
+    target_city: item.targetCity,
+    target_portrait_key: item.targetPortraitKey,
+    is_community_profile: item.isCommunityProfile,
+    status: item.status,
+    reveal_progress: item.revealProgress,
+    extended_once: item.extendedOnce,
+    expires_at_ms: item.expiresAtMs,
+    created_at_ms: item.createdAtMs,
+  });
+
+  if (error) throw new Error(error.message);
   return item;
 }
 
 export async function extendSparkOnce(spark: SparkItem): Promise<void> {
   if (spark.extendedOnce || spark.status !== 'active') return;
-  const all = readJson<SparkItem[]>(STORAGE_KEYS.SPARKS, []);
-  const next = all.map((s) =>
-    s.id === spark.id
-      ? {
-          ...s,
-          extendedOnce: true,
-          expiresAtMs: s.expiresAtMs + 6 * 60 * 60 * 1000,
-        }
-      : s
-  );
-  writeJson(STORAGE_KEYS.SPARKS, next);
+  const { error } = await supabase
+    .from('sparks')
+    .update({
+      extended_once: true,
+      expires_at_ms: Number(spark.expiresAtMs) + 6 * 60 * 60 * 1000,
+    })
+    .eq('id', spark.id);
+  if (error) console.error('Failed extending spark:', error.message);
 }
 
 export async function updateSparkProgressOrStatus(
@@ -269,32 +485,53 @@ export async function updateSparkProgressOrStatus(
   revealProgress: number,
   status: SparkStatus
 ): Promise<void> {
-  const all = readJson<SparkItem[]>(STORAGE_KEYS.SPARKS, []);
-  const next = all.map((s) =>
-    s.id === sparkId
-      ? {
-          ...s,
-          revealProgress: Math.max(0, Math.min(100, Math.round(revealProgress))),
-          status,
-        }
-      : s
-  );
-  writeJson(STORAGE_KEYS.SPARKS, next);
+  const { error } = await supabase
+    .from('sparks')
+    .update({
+      reveal_progress: Math.max(0, Math.min(100, Math.round(revealProgress))),
+      status,
+    })
+    .eq('id', sparkId);
+  if (error) console.error('Failed updating spark:', error.message);
 }
 
 export function subscribeUserBlindDates(
   uid: string,
   onUpdate: (rooms: BlindDateRoomItem[]) => void
 ): () => void {
-  const emit = () => {
-    const all = readJson<BlindDateRoomItem[]>(STORAGE_KEYS.ROOMS, []);
-    const mine = all
-      .filter((r) => r.participantIds.includes(uid) && !r.isCommunityProfile)
-      .sort((a, b) => b.createdAtMs - a.createdAtMs);
-    onUpdate(mine);
+  let alive = true;
+
+  const fetchRooms = async () => {
+    const { data, error } = await supabase
+      .from('blind_date_rooms')
+      .select('*')
+      .contains('participant_ids', [uid])
+      .order('created_at_ms', { ascending: false });
+    if (!alive) return;
+    if (error) {
+      console.error('Failed loading rooms:', error.message);
+      onUpdate([]);
+      return;
+    }
+    onUpdate(
+      (data as RoomRow[])
+        .map(toRoomItem)
+        .filter((r) => !r.isCommunityProfile)
+    );
   };
-  emit();
-  return subscribeKey(STORAGE_KEYS.ROOMS, emit);
+
+  void fetchRooms();
+  const unwatch = watchTable(
+    `rooms-${uid}`,
+    'blind_date_rooms',
+    undefined,
+    () => void fetchRooms()
+  );
+
+  return () => {
+    alive = false;
+    unwatch();
+  };
 }
 
 export async function createBlindDateRoomDoc(
@@ -321,9 +558,23 @@ export async function createBlindDateRoomDoc(
     createdAtMs: Date.now(),
   };
 
-  const all = readJson<BlindDateRoomItem[]>(STORAGE_KEYS.ROOMS, []);
-  all.unshift(room);
-  writeJson(STORAGE_KEYS.ROOMS, all);
+  const { error } = await supabase.from('blind_date_rooms').insert({
+    id: room.id,
+    owner_id: room.ownerId,
+    participant_ids: room.participantIds,
+    partner_id: room.partnerId,
+    partner_name: room.partnerName,
+    partner_portrait_key: room.partnerPortraitKey,
+    is_community_profile: room.isCommunityProfile,
+    spark_id: room.sparkId,
+    status: room.status,
+    reveal_level: room.revealLevel,
+    dilemmas_completed: room.dilemmasCompleted,
+    message_count: room.messageCount,
+    created_at_ms: room.createdAtMs,
+  });
+
+  if (error) throw new Error(error.message);
   return room;
 }
 
@@ -336,32 +587,53 @@ export async function updateBlindDateRoomDoc(
     status: BlindDateStatus;
   }
 ): Promise<void> {
-  const all = readJson<BlindDateRoomItem[]>(STORAGE_KEYS.ROOMS, []);
-  const next = all.map((r) =>
-    r.id === roomId
-      ? {
-          ...r,
-          revealLevel: Math.max(0, Math.min(100, Math.round(updates.revealLevel))),
-          dilemmasCompleted: Math.max(0, Math.min(20, Math.round(updates.dilemmasCompleted))),
-          messageCount: Math.max(0, Math.min(500, Math.round(updates.messageCount))),
-          status: updates.status,
-        }
-      : r
-  );
-  writeJson(STORAGE_KEYS.ROOMS, next);
+  const { error } = await supabase
+    .from('blind_date_rooms')
+    .update({
+      reveal_level: Math.max(0, Math.min(100, Math.round(updates.revealLevel))),
+      dilemmas_completed: Math.max(0, Math.min(20, Math.round(updates.dilemmasCompleted))),
+      message_count: Math.max(0, Math.min(500, Math.round(updates.messageCount))),
+      status: updates.status,
+    })
+    .eq('id', roomId);
+
+  if (error) console.error('Failed updating room:', error.message);
 }
 
 export function subscribeRoomMessages(
   roomId: string,
   onUpdate: (messages: BlindDateMessageItem[]) => void
 ): () => void {
-  const emit = () => {
-    const map = readJson<Record<string, BlindDateMessageItem[]>>(STORAGE_KEYS.MESSAGES, {});
-    const list = (map[roomId] || []).slice().sort((a, b) => a.createdAtMs - b.createdAtMs);
-    onUpdate(list);
+  let alive = true;
+
+  const fetchMessages = async () => {
+    const { data, error } = await supabase
+      .from('blind_date_messages')
+      .select('*')
+      .eq('room_id', roomId)
+      .order('created_at_ms', { ascending: true })
+      .limit(100);
+    if (!alive) return;
+    if (error) {
+      console.error('Failed loading messages:', error.message);
+      onUpdate([]);
+      return;
+    }
+    onUpdate((data as MessageRow[]).map(toMessageItem));
   };
-  emit();
-  return subscribeKey(STORAGE_KEYS.MESSAGES, emit);
+
+  void fetchMessages();
+  const unwatch = watchTable(
+    `messages-${roomId}`,
+    'blind_date_messages',
+    `room_id=eq.${roomId}`,
+    () => void fetchMessages()
+  );
+
+  return () => {
+    alive = false;
+    unwatch();
+  };
 }
 
 export async function addBlindDateMessageDoc(
@@ -386,25 +658,47 @@ export async function addBlindDateMessageDoc(
     createdAtMs: Date.now(),
   };
 
-  const map = readJson<Record<string, BlindDateMessageItem[]>>(STORAGE_KEYS.MESSAGES, {});
-  const list = map[roomId] || [];
-  list.push(message);
-  map[roomId] = list.slice(-100);
-  writeJson(STORAGE_KEYS.MESSAGES, map);
+  const { error } = await supabase.from('blind_date_messages').insert({
+    id: message.id,
+    room_id: message.roomId,
+    author_uid: message.authorUid,
+    sender_role: message.senderRole,
+    sender_name: message.senderName,
+    text: message.text,
+    kind: message.kind,
+    created_at_ms: message.createdAtMs,
+  });
+
+  if (error) throw new Error(error.message);
 }
 
 export function subscribePublicVouches(
   onUpdate: (vouches: WingmanVouchItem[]) => void
 ): () => void {
-  const emit = () => {
-    const all = readJson<WingmanVouchItem[]>(STORAGE_KEYS.VOUCHES, []);
-    const sorted = all
-      .filter((v) => v.isPublic)
-      .sort((a, b) => b.createdAtMs - a.createdAtMs);
-    onUpdate(sorted);
+  let alive = true;
+
+  const fetchVouches = async () => {
+    const { data, error } = await supabase
+      .from('wingman_vouches')
+      .select('*')
+      .eq('is_public', true)
+      .order('created_at_ms', { ascending: false });
+    if (!alive) return;
+    if (error) {
+      console.error('Failed loading vouches:', error.message);
+      onUpdate([]);
+      return;
+    }
+    onUpdate((data as VouchRow[]).map(toVouchItem));
   };
-  emit();
-  return subscribeKey(STORAGE_KEYS.VOUCHES, emit);
+
+  void fetchVouches();
+  const unwatch = watchTable('vouches', 'wingman_vouches', undefined, () => void fetchVouches());
+
+  return () => {
+    alive = false;
+    unwatch();
+  };
 }
 
 export async function createWingmanVouchDoc(params: {
@@ -429,15 +723,26 @@ export async function createWingmanVouchDoc(params: {
     createdAtMs: Date.now(),
   };
 
-  const all = readJson<WingmanVouchItem[]>(STORAGE_KEYS.VOUCHES, []);
-  all.unshift(vouch);
-  writeJson(STORAGE_KEYS.VOUCHES, all);
+  const { error } = await supabase.from('wingman_vouches').insert({
+    id: vouch.id,
+    author_id: vouch.authorId,
+    author_name: vouch.authorName,
+    target_user_id: vouch.targetUserId,
+    target_wingman_code: vouch.targetWingmanCode,
+    relationship: vouch.relationship,
+    endorsement_tag: vouch.endorsementTag,
+    note: vouch.note,
+    is_public: vouch.isPublic,
+    created_at_ms: vouch.createdAtMs,
+  });
+
+  if (error) throw new Error(error.message);
 }
 
 export async function deleteWingmanVouchDoc(vouchId: string): Promise<void> {
-  const all = readJson<WingmanVouchItem[]>(STORAGE_KEYS.VOUCHES, []);
-  writeJson(
-    STORAGE_KEYS.VOUCHES,
-    all.filter((v) => v.id !== vouchId)
-  );
+  const { error } = await supabase
+    .from('wingman_vouches')
+    .delete()
+    .eq('id', vouchId);
+  if (error) console.error('Failed deleting vouch:', error.message);
 }
