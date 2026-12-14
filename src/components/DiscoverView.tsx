@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, Check, Copy, Flame, MessageCircleHeart, ShieldCheck } from 'lucide-react';
+import { motion } from 'motion/react';
 import { PublicProfile, SparkItem, WingmanVouchItem } from '../types';
-import { PosterRoseArch, WhiteStarburst } from './PlayfulArtwork';
+import { KineticPosterTitle, PosterRoseArch, WhiteStarburst } from './PlayfulArtwork';
 import { VeiledPortrait } from './VeiledPortrait';
 import { VoiceVibePlayer } from './VoiceVibePlayer';
 
@@ -64,22 +65,30 @@ export function DiscoverView({
         <PosterRoseArch className="w-52 sm:w-64" />
         <div className="mt-4 flex items-center justify-center gap-4 sm:gap-7">
           <WhiteStarburst className="hidden sm:block w-14 h-14" />
-          <h1 className="font-poster text-5xl sm:text-7xl uppercase text-[#353334] leading-none">
-            DISCOVER
-          </h1>
-          <WhiteStarburst className="hidden sm:block w-14 h-14" />
+          <KineticPosterTitle
+            text="DISCOVER"
+            className="font-poster text-5xl sm:text-7xl uppercase text-[#353334] leading-none"
+          />
+          <WhiteStarburst className="hidden sm:block w-14 h-14" reverse />
         </div>
-        <p className="mt-3 text-base sm:text-lg font-bold uppercase tracking-wide text-[#353334] max-w-md">
+        <motion.p
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="mt-3 text-base sm:text-lg font-bold uppercase tracking-wide text-[#353334] max-w-md"
+        >
           SIGN IN TO HEAR REAL VOICE INTROS &amp; START 5-MINUTE BLIND DATES.
-        </p>
-        <button
+        </motion.p>
+        <motion.button
           type="button"
+          whileHover={{ scale: 1.06, y: -2 }}
+          whileTap={{ scale: 0.93 }}
           onClick={onPromptSignIn}
           className="mt-7 ink-btn min-h-[52px] px-8 py-3 rounded-[10px] font-poster text-lg uppercase tracking-wider inline-flex items-center gap-2"
         >
           SIGN IN WITH GOOGLE
           <ArrowRight className="w-5 h-5" />
-        </button>
+        </motion.button>
       </section>
     );
   }
@@ -90,14 +99,20 @@ export function DiscoverView({
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-7 border-b-2 border-[#353334]/20">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="font-poster text-5xl sm:text-6xl uppercase text-[#353334] leading-none">
-              DISCOVER
-            </h1>
+            <KineticPosterTitle
+              text="DISCOVER"
+              className="font-poster text-5xl sm:text-6xl uppercase text-[#353334] leading-none"
+            />
             <WhiteStarburst className="w-10 h-10 sm:w-12 sm:h-12 shrink-0" />
           </div>
-          <p className="mt-2 text-sm sm:text-base font-bold italic uppercase tracking-wide text-[#353334]/85">
+          <motion.p
+            initial={{ opacity: 0, x: -12 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.14 }}
+            className="mt-2 text-sm sm:text-base font-bold italic uppercase tracking-wide text-[#353334]/85"
+          >
             REAL MEMBERS ONLY · PHOTOS UNBLUR AS YOU TALK
-          </p>
+          </motion.p>
         </div>
 
         <div
@@ -112,67 +127,85 @@ export function DiscoverView({
               { id: 'vouched', label: 'Vouched' },
             ] as { id: DiscoverFilter; label: string }[]
           ).map((item) => (
-            <button
+            <motion.button
               key={item.id}
               type="button"
+              whileHover={{ scale: 1.06, y: -2 }}
+              whileTap={{ scale: 0.93 }}
               onClick={() => setFilter(item.id)}
               className={`min-h-[42px] px-4 py-1.5 rounded-[10px] text-xs sm:text-sm font-bold uppercase tracking-wider whitespace-nowrap shrink-0 ${
                 filter === item.id ? 'ink-btn' : 'stamp-box'
               }`}
             >
               {item.label}
-            </button>
+            </motion.button>
           ))}
         </div>
       </div>
 
       {profiles.length === 0 ? (
-        <div className="py-12 text-center max-w-lg mx-auto flex flex-col items-center">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="py-12 text-center max-w-lg mx-auto flex flex-col items-center"
+        >
           <PosterRoseArch className="w-52 sm:w-60" />
-          <h2 className="mt-5 font-poster text-4xl sm:text-5xl uppercase text-[#353334] leading-none">
-            YOU’RE FIRST HERE
-          </h2>
+          <KineticPosterTitle
+            text="YOU’RE FIRST HERE"
+            as="h2"
+            className="mt-5 font-poster text-4xl sm:text-5xl uppercase text-[#353334] leading-none"
+          />
           <p className="mt-3 text-base font-bold uppercase tracking-wide text-[#353334]/85 leading-relaxed">
             ZERO BOTS. INVITE A FRIEND SO REAL PROFILES APPEAR LIVE.
           </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <button
+            <motion.button
               type="button"
+              whileHover={{ scale: 1.06, y: -2 }}
+              whileTap={{ scale: 0.93 }}
               onClick={() => void handleCopyInvite()}
               className="ink-btn min-h-[48px] px-6 py-2.5 rounded-[10px] font-poster text-base uppercase tracking-wider inline-flex items-center gap-2"
             >
               {copiedLink ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               {copiedLink ? 'LINK COPIED' : 'COPY INVITE LINK'}
-            </button>
-            <button
+            </motion.button>
+            <motion.button
               type="button"
+              whileHover={{ scale: 1.06, y: -2 }}
+              whileTap={{ scale: 0.93 }}
               onClick={onOpenProfile}
               className="white-btn min-h-[48px] px-6 py-2.5 rounded-[10px] font-poster text-base uppercase tracking-wider"
             >
               EDIT PROFILE
-            </button>
+            </motion.button>
           </div>
-        </div>
+        </motion.div>
       ) : filteredProfiles.length === 0 ? (
-        <div className="py-16 text-center max-w-md mx-auto">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="py-16 text-center max-w-md mx-auto"
+        >
           <p className="font-poster text-3xl sm:text-4xl uppercase text-[#353334]">
             NO MEMBERS MATCH
           </p>
           <p className="mt-2 text-sm font-bold italic uppercase text-[#353334]/80">
             SWITCH BACK TO EVERYONE TO VIEW ALL REAL MEMBERS.
           </p>
-          <button
+          <motion.button
             type="button"
+            whileHover={{ scale: 1.06 }}
+            whileTap={{ scale: 0.94 }}
             onClick={() => setFilter('all')}
             className="mt-6 ink-btn min-h-[46px] px-6 py-2.5 rounded-[10px] font-poster text-base uppercase tracking-wider"
           >
             SHOW EVERYONE
-          </button>
-        </div>
+          </motion.button>
+        </motion.div>
       ) : (
-        /* Open Cardless Rows with Sky-Blue Arched Portraits */
+        /* Open Cardless Rows with Scroll-Triggered Spring Entrances */
         <div className="divide-y-2 divide-[#353334]/20">
-          {filteredProfiles.map((profile) => {
+          {filteredProfiles.map((profile, index) => {
             const existingSpark = getSparkForProfile(profile.uid);
             const revealPreview =
               existingSpark?.status === 'revealed'
@@ -185,8 +218,17 @@ export function DiscoverView({
             const topVouch = profileVouches[0];
 
             return (
-              <article
+              <motion.article
                 key={profile.uid}
+                initial={{ opacity: 0, y: 32 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{
+                  type: 'spring',
+                  stiffness: 220,
+                  damping: 22,
+                  delay: Math.min(index * 0.06, 0.25),
+                }}
                 className="py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
               >
                 <div className="lg:col-span-5">
@@ -245,9 +287,11 @@ export function DiscoverView({
                   )}
 
                   <div className="pt-3 flex flex-wrap items-center gap-3">
-                    <button
+                    <motion.button
                       type="button"
                       disabled={busyUid === profile.uid}
+                      whileHover={{ scale: 1.05, y: -2 }}
+                      whileTap={{ scale: 0.93 }}
                       onClick={async () => {
                         setBusyUid(profile.uid);
                         try {
@@ -260,11 +304,13 @@ export function DiscoverView({
                     >
                       <MessageCircleHeart className="w-4 h-4" />
                       START 5-MIN DATE
-                    </button>
+                    </motion.button>
 
-                    <button
+                    <motion.button
                       type="button"
                       disabled={Boolean(existingSpark) || busyUid === profile.uid}
+                      whileHover={existingSpark ? undefined : { scale: 1.05, y: -2 }}
+                      whileTap={existingSpark ? undefined : { scale: 0.93 }}
                       onClick={async () => {
                         setBusyUid(profile.uid);
                         try {
@@ -281,10 +327,10 @@ export function DiscoverView({
                     >
                       <Flame className="w-4 h-4 text-[#F67772]" />
                       {existingSpark ? '24H SPARK SENT' : 'SEND 24H SPARK'}
-                    </button>
+                    </motion.button>
                   </div>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
         </div>

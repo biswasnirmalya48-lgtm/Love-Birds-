@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Changa One", Georgia, sans-serif;
-  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "Space Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Fredoka", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   --color-poster-coral: #F67772;
   --color-poster-coral-deep: #E5635E;
@@ -27,7 +27,8 @@
 
   h1, h2, h3, .font-poster {
     font-family: var(--font-display);
-    letter-spacing: 0.02em;
+    font-weight: 700;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
 }
@@ -37,7 +38,114 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Crisp 4K Risograph Print Paper Grain (Subtle, Non-Intrusive) */
+/* =========================================================
+   10000x GPU-ACCELERATED POSTER MOTION KEYFRAMES
+   ========================================================= */
+
+@keyframes grainFlicker {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-1%, 1%); }
+  50% { transform: translate(1%, -0.5%); }
+  75% { transform: translate(-0.5%, -1%); }
+}
+
+@keyframes sheenSweep {
+  0% { transform: translateX(-140%) skewX(-24deg); }
+  100% { transform: translateX(240%) skewX(-24deg); }
+}
+
+@keyframes starTwinkle {
+  0%, 100% { opacity: 0.22; transform: scale(0.8); }
+  50% { opacity: 0.92; transform: scale(1.35); }
+}
+
+@keyframes roseBreath {
+  0%, 100% { transform: scale(1) translateY(0px); }
+  50% { transform: scale(1.035) translateY(-3px); }
+}
+
+@keyframes stemSway {
+  0%, 100% { transform: rotate(-1.2deg); }
+  50% { transform: rotate(1.4deg); }
+}
+
+@keyframes floatSparkUp {
+  0% { transform: translateY(18px) scale(0.6) rotate(0deg); opacity: 0; }
+  20% { opacity: 0.7; }
+  80% { opacity: 0.55; }
+  100% { transform: translateY(-90px) scale(1.1) rotate(90deg); opacity: 0; }
+}
+
+@keyframes pulseRing {
+  0% { transform: scale(0.95); opacity: 0.7; }
+  70% { transform: scale(1.35); opacity: 0; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+
+@keyframes progressSheen {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes waveBarPulse {
+  0%, 100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(1.15); }
+}
+
+@keyframes urgentHeartbeat {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.06); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.04); }
+  70% { transform: scale(1); }
+}
+
+.anim-rose-breath {
+  transform-origin: 180px 165px;
+  animation: roseBreath 4.2s ease-in-out infinite;
+}
+
+.anim-stem-sway {
+  transform-origin: 180px 312px;
+  animation: stemSway 5.6s ease-in-out infinite;
+}
+
+.anim-twinkle {
+  animation: starTwinkle 2.8s ease-in-out infinite;
+}
+
+.anim-pulse-ring {
+  animation: pulseRing 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.anim-urgent-beat {
+  animation: urgentHeartbeat 1.5s ease-in-out infinite;
+}
+
+.anim-wave-playing {
+  transform-origin: center;
+  animation: waveBarPulse 0.65s ease-in-out infinite;
+}
+
+.anim-float-spark {
+  animation: floatSparkUp var(--spark-dur, 7s) ease-in-out infinite;
+  animation-delay: var(--spark-delay, 0s);
+}
+
+.progress-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(255, 255, 255, 0.65) 40%,
+    rgba(255, 255, 255, 1) 50%,
+    rgba(255, 255, 255, 0.75) 60%,
+    rgba(255, 255, 255, 0.95) 100%
+  );
+  background-size: 220% 100%;
+  animation: progressSheen 2.4s linear infinite;
+}
+
+/* Crisp 4K Animated Risograph Print Paper Grain */
 .poster-grain {
   position: relative;
 }
@@ -45,63 +153,113 @@
 .poster-grain::after {
   content: "";
   position: fixed;
-  inset: 0;
+  inset: -4%;
   pointer-events: none;
   z-index: 60;
   opacity: 0.055;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grainFlicker 6s steps(4) infinite;
 }
 
-/* Exact Reference Crisp White-Outlined Stamp Box */
+/* Exact Reference Crisp White-Outlined Stamp Box + Elastic Micro-Interactions */
 .stamp-box {
+  position: relative;
+  overflow: hidden;
   border: 2px solid #FFFFFF;
   border-radius: 10px;
   color: #FFFFFF;
-  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease, color 150ms ease;
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 220ms ease;
 }
 
 .stamp-box:hover:not(:disabled) {
   background-color: #FFFFFF;
   color: #353334;
-  transform: translateY(-1px);
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 8px 20px rgba(53, 51, 52, 0.18);
 }
 
 .stamp-box:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: scale(0.95);
 }
 
-/* Bold Charcoal-Ink Poster Action Button */
+/* Bold Charcoal-Ink Poster Action Button + Animated Light Sheen */
 .ink-btn {
+  position: relative;
+  overflow: hidden;
   background-color: #353334;
   color: #FFFFFF;
   border: 2px solid #353334;
-  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease, color 150ms ease;
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 220ms ease;
+}
+
+.ink-btn::after,
+.white-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  transform: translateX(-160%) skewX(-24deg);
+  pointer-events: none;
+}
+
+.ink-btn:hover:not(:disabled)::after,
+.white-btn:hover:not(:disabled)::after {
+  animation: sheenSweep 680ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .ink-btn:hover:not(:disabled) {
   background-color: #242223;
-  transform: translateY(-1px);
+  transform: translateY(-3px) scale(1.035);
+  box-shadow: 0 10px 24px rgba(38, 36, 37, 0.28);
 }
 
 .ink-btn:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: scale(0.94);
 }
 
 /* Crisp White Action Button on Coral */
 .white-btn {
+  position: relative;
+  overflow: hidden;
   background-color: #FFFFFF;
   color: #353334;
   border: 2px solid #FFFFFF;
-  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 180ms ease,
+    box-shadow 220ms ease;
+}
+
+.white-btn::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(246, 119, 114, 0.28) 50%,
+    transparent 100%
+  );
 }
 
 .white-btn:hover:not(:disabled) {
-  background-color: #FFF3F2;
-  transform: translateY(-1px);
+  background-color: #FFF4F3;
+  transform: translateY(-3px) scale(1.035);
+  box-shadow: 0 10px 24px rgba(53, 51, 52, 0.18);
 }
 
 .white-btn:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: scale(0.94);
 }
 
 /* Signature Sky-Blue Poster Arch Shape */
@@ -119,10 +277,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal-veil-transition,
-  .stamp-box,
-  .ink-btn,
-  .white-btn {
-    transition: none;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

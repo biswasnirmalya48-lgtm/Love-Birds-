@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { Compass, Flame, MessageCircleHeart, ShieldCheck, UserRound } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { auth, signInWithGoogle, signOutUser } from './firebase';
 import {
   addBlindDateMessageDoc,
@@ -37,6 +38,7 @@ import {
 import { BlindDateStudio } from './components/BlindDateStudio';
 import { DiscoverView } from './components/DiscoverView';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { FloatingPosterSparks, PlayfulLoveBirds } from './components/PlayfulArtwork';
 import { ProfileDrawer } from './components/ProfileDrawer';
 import { SparksView } from './components/SparksView';
 import { WingmanHubView } from './components/WingmanHubView';
@@ -447,22 +449,32 @@ function LoveBirdsWorkspace() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F67772] text-[#353334] poster-grain flex flex-col overflow-x-hidden">
+    <div className="min-h-screen bg-[#F67772] text-[#353334] poster-grain flex flex-col overflow-x-hidden relative">
+      <FloatingPosterSparks />
+      <PlayfulLoveBirds />
+
       {/* Crisp Minimal Top Bar (3-Zone Contract on Coral Canvas) */}
-      <header className="sticky top-0 z-30 h-18 bg-[#F67772]/95 backdrop-blur-xs border-b-2 border-[#353334]/15">
+      <motion.header
+        initial={{ y: -32, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+        className="sticky top-0 z-30 h-18 bg-[#F67772]/95 backdrop-blur-xs border-b-2 border-[#353334]/15"
+      >
         <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-6">
           {/* Zone 1: Chunky Hand-Lettered Wordmark */}
-          <button
+          <motion.button
             type="button"
             onClick={() => setActiveTab('blind-date')}
+            whileHover={{ scale: 1.06, rotate: -1.5 }}
+            whileTap={{ scale: 0.94 }}
             className="flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
             <span className="font-poster text-2xl sm:text-3xl uppercase tracking-wide text-[#353334] leading-none">
               LOVEBIRDS
             </span>
-          </button>
+          </motion.button>
 
-          {/* Zone 2: Minimal Big Uppercase Navigation */}
+          {/* Zone 2: Minimal Big Uppercase Navigation with Shared Glide Underline */}
           <nav
             aria-label="Primary navigation"
             className="hidden md:flex items-center gap-8"
@@ -470,120 +482,142 @@ function LoveBirdsWorkspace() {
             {navItems.map((item) => {
               const active = activeTab === item.id;
               return (
-                <button
+                <motion.button
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.94 }}
                   className={`relative py-2 text-sm font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
                     active ? 'text-white' : 'text-[#353334]/80 hover:text-[#353334]'
                   }`}
                 >
                   <span>{item.label}</span>
                   {item.id === 'sparks' && activeSparkCount > 0 && (
-                    <span className="tabular-timer text-xs font-bold px-1.5 py-0.5 rounded bg-[#353334] text-white">
+                    <motion.span
+                      key={activeSparkCount}
+                      initial={{ scale: 0.5 }}
+                      animate={{ scale: 1 }}
+                      transition={{ type: 'spring', stiffness: 450, damping: 14 }}
+                      className="tabular-timer text-xs font-bold px-1.5 py-0.5 rounded bg-[#353334] text-white"
+                    >
                       {activeSparkCount}
-                    </span>
+                    </motion.span>
                   )}
                   {active && (
-                    <span
+                    <motion.span
+                      layoutId="nav-active-underline"
+                      transition={{ type: 'spring', stiffness: 420, damping: 28 }}
                       aria-hidden="true"
                       className="absolute left-0 right-0 -bottom-[19px] h-[3px] bg-white rounded-full"
                     />
                   )}
-                </button>
+                </motion.button>
               );
             })}
           </nav>
 
           {/* Zone 3: Crisp White Stamp Action Button */}
           <div className="flex items-center shrink-0">
-            <button
+            <motion.button
               type="button"
               onClick={() => setDrawerOpen(true)}
+              whileHover={{ scale: 1.05, rotate: 1 }}
+              whileTap={{ scale: 0.93 }}
               className="stamp-box min-h-[42px] px-4 py-1.5 text-xs sm:text-sm font-bold uppercase tracking-wider inline-flex items-center gap-2 whitespace-nowrap shrink-0"
             >
               <UserRound className="w-4 h-4" />
               <span className="max-w-[120px] truncate">
                 {userProfile ? userProfile.displayName.split(' ')[0] : 'Sign In'}
               </span>
-            </button>
+            </motion.button>
           </div>
         </div>
-      </header>
+      </motion.header>
 
-      <main className="flex-1">
-        {activeTab === 'blind-date' && (
-          <BlindDateStudio
-            activeRoom={activeRoom}
-            partnerProfile={activePartnerProfile}
-            currentUserProfile={userProfile}
-            discoverableProfiles={liveProfiles}
-            messages={liveMessages}
-            rooms={liveRooms}
-            vouches={liveVouches}
-            currentUid={uid}
-            isSignedIn={Boolean(uid)}
-            onSelectRoom={setSelectedRoomId}
-            onStartBlindDateWith={(p) => handleStartBlindDateWith(p)}
-            onStartBlindDateByCode={handleStartBlindDateByCode}
-            onSendMessage={handleSendMessage}
-            onCompleteDilemma={handleCompleteDilemma}
-            onKeepSpark={handleKeepSpark}
-            onPassGracefully={handlePassGracefully}
-            onPromptSignIn={() => setDrawerOpen(true)}
-            onNavigateDiscover={() => setActiveTab('discover')}
-          />
-        )}
+      <main className="flex-1 relative z-10">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 18, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -14, scale: 0.985 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 26 }}
+          >
+            {activeTab === 'blind-date' && (
+              <BlindDateStudio
+                activeRoom={activeRoom}
+                partnerProfile={activePartnerProfile}
+                currentUserProfile={userProfile}
+                discoverableProfiles={liveProfiles}
+                messages={liveMessages}
+                rooms={liveRooms}
+                vouches={liveVouches}
+                currentUid={uid}
+                isSignedIn={Boolean(uid)}
+                onSelectRoom={setSelectedRoomId}
+                onStartBlindDateWith={(p) => handleStartBlindDateWith(p)}
+                onStartBlindDateByCode={handleStartBlindDateByCode}
+                onSendMessage={handleSendMessage}
+                onCompleteDilemma={handleCompleteDilemma}
+                onKeepSpark={handleKeepSpark}
+                onPassGracefully={handlePassGracefully}
+                onPromptSignIn={() => setDrawerOpen(true)}
+                onNavigateDiscover={() => setActiveTab('discover')}
+              />
+            )}
 
-        {activeTab === 'discover' && (
-          <DiscoverView
-            profiles={liveProfiles}
-            sparks={liveSparks}
-            vouches={liveVouches}
-            isSignedIn={Boolean(uid)}
-            onSendSpark={handleSendSpark}
-            onStartBlindDate={(p) => handleStartBlindDateWith(p)}
-            onPromptSignIn={() => setDrawerOpen(true)}
-            onOpenProfile={() => setDrawerOpen(true)}
-          />
-        )}
+            {activeTab === 'discover' && (
+              <DiscoverView
+                profiles={liveProfiles}
+                sparks={liveSparks}
+                vouches={liveVouches}
+                isSignedIn={Boolean(uid)}
+                onSendSpark={handleSendSpark}
+                onStartBlindDate={(p) => handleStartBlindDateWith(p)}
+                onPromptSignIn={() => setDrawerOpen(true)}
+                onOpenProfile={() => setDrawerOpen(true)}
+              />
+            )}
 
-        {activeTab === 'sparks' && (
-          <SparksView
-            sparks={liveSparks}
-            profiles={liveProfiles}
-            currentUid={uid}
-            isSignedIn={Boolean(uid)}
-            onExtendSpark={handleExtendSpark}
-            onLetFade={handleLetSparkFade}
-            onOpenBlindDateFromSpark={handleOpenBlindDateFromSpark}
-            onNavigateDiscover={() => setActiveTab('discover')}
-            onPromptSignIn={() => setDrawerOpen(true)}
-          />
-        )}
+            {activeTab === 'sparks' && (
+              <SparksView
+                sparks={liveSparks}
+                profiles={liveProfiles}
+                currentUid={uid}
+                isSignedIn={Boolean(uid)}
+                onExtendSpark={handleExtendSpark}
+                onLetFade={handleLetSparkFade}
+                onOpenBlindDateFromSpark={handleOpenBlindDateFromSpark}
+                onNavigateDiscover={() => setActiveTab('discover')}
+                onPromptSignIn={() => setDrawerOpen(true)}
+              />
+            )}
 
-        {activeTab === 'wingman' && (
-          <WingmanHubView
-            currentUserProfile={userProfile}
-            currentUid={uid}
-            isSignedIn={Boolean(uid)}
-            allProfiles={liveProfiles}
-            vouches={liveVouches}
-            onSubmitVouch={handleSubmitVouch}
-            onDeleteVouch={handleDeleteVouch}
-            onPromptSignIn={() => setDrawerOpen(true)}
-          />
-        )}
+            {activeTab === 'wingman' && (
+              <WingmanHubView
+                currentUserProfile={userProfile}
+                currentUid={uid}
+                isSignedIn={Boolean(uid)}
+                allProfiles={liveProfiles}
+                vouches={liveVouches}
+                onSubmitVouch={handleSubmitVouch}
+                onDeleteVouch={handleDeleteVouch}
+                onPromptSignIn={() => setDrawerOpen(true)}
+              />
+            )}
+          </motion.div>
+        </AnimatePresence>
       </main>
 
-      <footer className="hidden md:block border-t-2 border-[#353334]/15 py-5">
+      <footer className="hidden md:block relative z-10 border-t-2 border-[#353334]/15 py-5">
         <div className="max-w-6xl mx-auto px-6 lg:px-8 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#353334]/80">
           <span className="font-poster text-base tracking-wide text-[#353334]">LOVEBIRDS</span>
           <span className="italic">5-MIN BLIND DATES · VOICE FIRST · 24H SPARKS · FRIEND VOUCHES</span>
         </div>
       </footer>
 
-      {/* Crisp Charcoal Docked Mobile Navigation */}
+      {/* Crisp Charcoal Docked Mobile Navigation with Spring Active Indicator */}
       <nav
         aria-label="Mobile navigation"
         className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-[#353334] border-t-2 border-[#262425] grid grid-cols-4 items-center px-2"
@@ -592,19 +626,33 @@ function LoveBirdsWorkspace() {
           const Icon = item.icon;
           const active = activeTab === item.id;
           return (
-            <button
+            <motion.button
               key={item.id}
               type="button"
               onClick={() => setActiveTab(item.id)}
-              className={`min-h-[48px] flex flex-col items-center justify-center gap-1 transition-colors ${
+              whileTap={{ scale: 0.88 }}
+              className={`relative min-h-[48px] flex flex-col items-center justify-center gap-1 transition-colors ${
                 active ? 'text-[#F67772]' : 'text-white/70 hover:text-white'
               }`}
             >
-              <Icon className="w-5 h-5" />
+              {active && (
+                <motion.span
+                  layoutId="mobile-nav-pill"
+                  transition={{ type: 'spring', stiffness: 450, damping: 28 }}
+                  aria-hidden="true"
+                  className="absolute top-0 left-4 right-4 h-[3px] rounded-full bg-[#F67772]"
+                />
+              )}
+              <motion.span
+                animate={active ? { y: -2, scale: 1.12 } : { y: 0, scale: 1 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 18 }}
+              >
+                <Icon className="w-5 h-5" />
+              </motion.span>
               <span className="text-[11px] font-bold uppercase tracking-wide leading-none">
                 {item.label}
               </span>
-            </button>
+            </motion.button>
           );
         })}
       </nav>
@@ -622,15 +670,22 @@ function LoveBirdsWorkspace() {
         onSaveProfile={handleSaveProfile}
       />
 
-      {toast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 max-w-sm rounded-[10px] bg-[#353334] text-white border-2 border-white px-5 py-3 text-sm font-bold uppercase tracking-wide"
-        >
-          {toast}
-        </div>
-      )}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            key={toast}
+            role="status"
+            aria-live="polite"
+            initial={{ opacity: 0, y: 36, scale: 0.88 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.9 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 22 }}
+            className="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 max-w-sm rounded-[10px] bg-[#353334] text-white border-2 border-white px-5 py-3 text-sm font-bold uppercase tracking-wide shadow-xl"
+          >
+            {toast}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

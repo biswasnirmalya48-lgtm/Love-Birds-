@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { WhiteStarburst } from './PlayfulArtwork';
 
 interface VeiledPortraitProps {
   photoUrl?: string;
@@ -35,8 +37,12 @@ export function VeiledPortrait({
     .toUpperCase();
 
   return (
-    <div
-      className={`relative overflow-hidden poster-arch bg-[#79A9F6] ${aspectClassName}`}
+    <motion.div
+      initial={{ opacity: 0, scale: 0.92, y: 20 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={{ type: 'spring', stiffness: 220, damping: 20 }}
+      whileHover={{ y: -6, scale: 1.02 }}
+      className={`relative overflow-hidden poster-arch bg-[#79A9F6] shadow-[0_14px_30px_rgba(53,51,52,0.16)] ${aspectClassName}`}
     >
       {src && !failed ? (
         <img
@@ -55,11 +61,30 @@ export function VeiledPortrait({
           className="w-full h-full flex flex-col items-center justify-center bg-[#79A9F6]"
           style={{ filter: `blur(${Math.round(blurPx * 0.25)}px)` }}
         >
-          <span className="font-poster text-7xl uppercase text-white tracking-wide">
+          <motion.span
+            animate={{ scale: [1, 1.06, 1] }}
+            transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+            className="font-poster text-7xl uppercase text-white tracking-wide"
+          >
             {initials || 'LB'}
-          </span>
+          </motion.span>
         </div>
       )}
+
+      {/* Celebratory White Starburst Pop When 100% Unlocked */}
+      <AnimatePresence>
+        {clamped >= 100 && (
+          <motion.div
+            initial={{ scale: 0, rotate: -90, opacity: 0 }}
+            animate={{ scale: 1, rotate: 0, opacity: 1 }}
+            exit={{ scale: 0, opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 16 }}
+            className="absolute top-4 right-4 pointer-events-none"
+          >
+            <WhiteStarburst className="w-11 h-11" />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Clean Bottom Charcoal Scrim for Crisp Poster Typography */}
       <div
@@ -79,14 +104,22 @@ export function VeiledPortrait({
                 )}
                 {clamped >= 100 ? 'Unlocked' : 'Clarity'}
               </span>
-              <span className="tabular-timer font-bold text-white">
+              <motion.span
+                key={clamped}
+                initial={{ scale: 1.35, color: '#F67772' }}
+                animate={{ scale: 1, color: '#FFFFFF' }}
+                transition={{ type: 'spring', stiffness: 400, damping: 18 }}
+                className="tabular-timer font-bold"
+              >
                 {clamped}%
-              </span>
+              </motion.span>
             </div>
             <div className="h-2 w-full rounded-full bg-white/25 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-white reveal-veil-transition"
-                style={{ width: `${clamped}%` }}
+              <motion.div
+                className="h-full rounded-full progress-shimmer"
+                initial={false}
+                animate={{ width: `${clamped}%` }}
+                transition={{ type: 'spring', stiffness: 160, damping: 22 }}
               />
             </div>
           </div>
@@ -103,6 +136,6 @@ export function VeiledPortrait({
           </p>
         )}
       </div>
-    </div>
+    </motion.div>
   );
 }

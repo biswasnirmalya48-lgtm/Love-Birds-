@@ -11,6 +11,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react';
 import { COMPATIBILITY_DILEMMAS } from '../data/dilemmas';
 import {
   BlindDateMessageItem,
@@ -21,6 +22,7 @@ import {
   WingmanVouchItem,
 } from '../types';
 import {
+  KineticPosterTitle,
   PosterRoseArch,
   ReachingHandLeft,
   ReachingHandRight,
@@ -94,6 +96,25 @@ export function BlindDateStudio({
   const [copiedLink, setCopiedLink] = useState(false);
 
   const chatEndRef = useRef<HTMLDivElement | null>(null);
+
+  // Interactive silky pointer parallax for the 4K poster hero
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const archX = useSpring(rawX, { stiffness: 90, damping: 18 });
+  const archY = useSpring(rawY, { stiffness: 90, damping: 18 });
+
+  const handlePosterMove = (e: React.MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    rawX.set(nx * 24);
+    rawY.set(ny * 16);
+  };
+
+  const handlePosterLeave = () => {
+    rawX.set(0);
+    rawY.set(0);
+  };
 
   useEffect(() => {
     if (!activeRoom) {
@@ -190,17 +211,31 @@ export function BlindDateStudio({
   };
 
   // =========================================================================
-  // 1. SIGNED-OUT: EXACT 4K ROMANIZTER POSTER COMPOSITION (ONE SINGLE SECTION)
+  // 1. SIGNED-OUT: EXACT 4K ROMANIZTER POSTER COMPOSITION (10000x ANIMATED)
   // =========================================================================
   if (!isSignedIn) {
     return (
-      <section className="relative w-full min-h-[calc(100vh-128px)] flex flex-col justify-center py-8 sm:py-10 pb-24 md:pb-12 overflow-hidden">
-        {/* Top Interactive White Stamps + Center Arch + Reaching Hands */}
+      <section
+        onMouseMove={handlePosterMove}
+        onMouseLeave={handlePosterLeave}
+        className="relative w-full min-h-[calc(100vh-128px)] flex flex-col justify-center py-8 sm:py-10 pb-24 md:pb-12 overflow-hidden"
+      >
+        {/* Top Interactive White Stamps */}
         <div className="relative w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-start justify-between gap-4 mb-5 lg:mb-0">
-            <button
+            <motion.button
               type="button"
               onClick={onPromptSignIn}
+              initial={{ x: -50, y: -20, rotate: -6, opacity: 0 }}
+              animate={{ x: 0, y: [0, -5, 0], rotate: 0, opacity: 1 }}
+              transition={{
+                x: { type: 'spring', stiffness: 200, damping: 16 },
+                opacity: { duration: 0.4 },
+                rotate: { type: 'spring', stiffness: 200, damping: 16 },
+                y: { duration: 4.4, repeat: Infinity, ease: 'easeInOut', delay: 0.5 },
+              }}
+              whileHover={{ scale: 1.08, rotate: -2 }}
+              whileTap={{ scale: 0.93 }}
               className="stamp-box px-4 py-2.5 sm:px-6 sm:py-3.5 text-center leading-tight lg:absolute lg:left-8 lg:top-2 z-10"
             >
               <span className="block font-poster text-sm sm:text-lg uppercase tracking-wide">
@@ -211,11 +246,21 @@ export function BlindDateStudio({
               <span className="mt-1 block text-[10px] sm:text-xs font-bold italic uppercase tracking-wider opacity-95">
                 TAP TO SIGN IN
               </span>
-            </button>
+            </motion.button>
 
-            <button
+            <motion.button
               type="button"
               onClick={onNavigateDiscover}
+              initial={{ x: 50, y: -20, rotate: 6, opacity: 0 }}
+              animate={{ x: 0, y: [0, -5, 0], rotate: 0, opacity: 1 }}
+              transition={{
+                x: { type: 'spring', stiffness: 200, damping: 16, delay: 0.08 },
+                opacity: { duration: 0.4, delay: 0.08 },
+                rotate: { type: 'spring', stiffness: 200, damping: 16, delay: 0.08 },
+                y: { duration: 4.8, repeat: Infinity, ease: 'easeInOut', delay: 1.1 },
+              }}
+              whileHover={{ scale: 1.08, rotate: 2 }}
+              whileTap={{ scale: 0.93 }}
               className="stamp-box px-4 py-2.5 sm:px-6 sm:py-3.5 text-center leading-tight lg:absolute lg:right-8 lg:top-2 z-10"
             >
               <span className="block font-poster text-sm sm:text-lg uppercase tracking-wide">
@@ -226,40 +271,54 @@ export function BlindDateStudio({
               <span className="mt-1 block text-[10px] sm:text-xs font-bold italic uppercase tracking-wider opacity-95">
                 REAL PEOPLE ONLY
               </span>
-            </button>
+            </motion.button>
           </div>
         </div>
 
-        {/* Edge-to-Edge Reaching Hands + Centerpiece Sky-Blue Rose Arch */}
+        {/* Edge-to-Edge Reaching Hands + Centerpiece Sky-Blue Rose Arch (Parallax) */}
         <div className="relative w-full flex items-center justify-center my-1 sm:my-2">
           <div className="hidden md:block absolute left-0 top-1/2 -translate-y-1/4 pointer-events-none">
             <ReachingHandLeft className="w-40 lg:w-56 xl:w-64" />
           </div>
 
-          <PosterRoseArch className="w-60 sm:w-72 lg:w-84 relative z-10" />
+          <motion.div style={{ x: archX, y: archY }} className="relative z-10">
+            <PosterRoseArch className="w-60 sm:w-72 lg:w-84" />
+          </motion.div>
 
           <div className="hidden md:block absolute right-0 top-1/2 -translate-y-1/4 pointer-events-none">
             <ReachingHandRight className="w-40 lg:w-56 xl:w-64" />
           </div>
         </div>
 
-        {/* Giant Chunky Charcoal Poster Title + Flanking Starbursts & 05 / 00 */}
+        {/* Giant Kinetic Charcoal Poster Title + Flanking Starbursts & 05 / 00 */}
         <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 text-center mt-2">
-          <h1 className="font-poster text-6xl sm:text-8xl lg:text-[6.75rem] uppercase tracking-[0.06em] text-[#353334] leading-[0.88]">
-            LOVEBIRDS
-          </h1>
+          <KineticPosterTitle
+            text="LOVEBIRDS"
+            className="font-poster text-6xl sm:text-8xl lg:text-[6.75rem] uppercase tracking-[0.06em] text-[#353334] leading-[0.88]"
+          />
 
           <div className="mt-3 sm:mt-4 flex items-center justify-between gap-3 sm:gap-6">
             {/* Left Starburst + 05 */}
             <div className="hidden sm:flex items-center gap-4 lg:gap-7 shrink-0">
               <WhiteStarburst className="w-20 h-20 lg:w-28 lg:h-28" />
-              <span className="font-poster text-2xl lg:text-4xl text-[#353334] tabular-timer">
+              <motion.span
+                initial={{ opacity: 0, scale: 0.4, rotate: -16 }}
+                animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                transition={{ type: 'spring', stiffness: 260, damping: 16, delay: 0.24 }}
+                whileHover={{ scale: 1.25, rotate: -8 }}
+                className="font-poster text-2xl lg:text-4xl text-[#353334] tabular-timer cursor-default"
+              >
                 05
-              </span>
+              </motion.span>
             </div>
 
             {/* Center Minimal Big Poster Copy + Purposeful Sign-In CTA */}
-            <div className="flex-1 flex flex-col items-center">
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ type: 'spring', stiffness: 220, damping: 20, delay: 0.22 }}
+              className="flex-1 flex flex-col items-center"
+            >
               <p className="font-poster text-xl sm:text-2xl lg:text-3xl uppercase tracking-wide text-[#353334] leading-tight">
                 TALK FIRST. PHOTOS UNBLUR AS YOU CHAT.
               </p>
@@ -268,23 +327,37 @@ export function BlindDateStudio({
               </p>
 
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <button
+                <motion.button
                   type="button"
                   onClick={onPromptSignIn}
+                  whileHover={{ scale: 1.06, y: -3 }}
+                  whileTap={{ scale: 0.93 }}
                   className="ink-btn min-h-[52px] px-8 py-3 rounded-[10px] font-poster text-lg sm:text-xl uppercase tracking-wider inline-flex items-center gap-2.5 whitespace-nowrap"
                 >
                   SIGN IN WITH GOOGLE
-                  <ArrowRight className="w-5 h-5" />
-                </button>
+                  <motion.span
+                    animate={{ x: [0, 5, 0] }}
+                    transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+                    className="inline-flex"
+                  >
+                    <ArrowRight className="w-5 h-5" />
+                  </motion.span>
+                </motion.button>
               </div>
-            </div>
+            </motion.div>
 
             {/* Right 00 + Starburst */}
             <div className="hidden sm:flex items-center gap-4 lg:gap-7 shrink-0">
-              <span className="font-poster text-2xl lg:text-4xl text-[#353334] tabular-timer">
+              <motion.span
+                initial={{ opacity: 0, scale: 0.4, rotate: 16 }}
+                animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                transition={{ type: 'spring', stiffness: 260, damping: 16, delay: 0.28 }}
+                whileHover={{ scale: 1.25, rotate: 8 }}
+                className="font-poster text-2xl lg:text-4xl text-[#353334] tabular-timer cursor-default"
+              >
                 00
-              </span>
-              <WhiteStarburst className="w-20 h-20 lg:w-28 lg:h-28" />
+              </motion.span>
+              <WhiteStarburst className="w-20 h-20 lg:w-28 lg:h-28" reverse />
             </div>
           </div>
         </div>
@@ -293,20 +366,38 @@ export function BlindDateStudio({
   }
 
   // =========================================================================
-  // 2. SIGNED-IN LOBBY: EXACT 4K ROMANIZTER POSTER STAGE (ONE SINGLE SECTION)
+  // 2. SIGNED-IN LOBBY: EXACT 4K ROMANIZTER POSTER STAGE (10000x ANIMATED)
   // =========================================================================
   if (!activeRoom || !partnerProfile) {
     const myCode = currentUserProfile?.wingmanCode || '';
 
     return (
-      <section className="relative w-full min-h-[calc(100vh-128px)] flex flex-col justify-center py-8 sm:py-10 pb-28 md:pb-12 overflow-hidden">
+      <section
+        onMouseMove={handlePosterMove}
+        onMouseLeave={handlePosterLeave}
+        className="relative w-full min-h-[calc(100vh-128px)] flex flex-col justify-center py-8 sm:py-10 pb-28 md:pb-12 overflow-hidden"
+      >
         {/* Top Interactive Stamps: Copy Own Code & Copy Invite Link */}
         <div className="relative w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-start justify-between gap-4 mb-5 lg:mb-0">
-            <button
+            <motion.button
               type="button"
               onClick={() => void handleCopyMyCode()}
               disabled={!myCode}
+              initial={{ x: -50, opacity: 0, rotate: -5 }}
+              animate={{
+                x: 0,
+                opacity: 1,
+                rotate: copiedCode ? [0, -4, 4, 0] : 0,
+                scale: copiedCode ? [1, 1.08, 1] : 1,
+                y: [0, -4, 0],
+              }}
+              transition={{
+                x: { type: 'spring', stiffness: 200, damping: 16 },
+                y: { duration: 4.5, repeat: Infinity, ease: 'easeInOut' },
+              }}
+              whileHover={{ scale: 1.07, rotate: -2 }}
+              whileTap={{ scale: 0.93 }}
               className="stamp-box px-4 py-2.5 sm:px-6 sm:py-3.5 text-center leading-tight lg:absolute lg:left-8 lg:top-2 z-10 disabled:opacity-50"
             >
               <span className="block font-poster text-sm sm:text-lg uppercase tracking-wide tabular-timer">
@@ -316,11 +407,25 @@ export function BlindDateStudio({
                 {copiedCode ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                 {copiedCode ? 'CODE COPIED' : 'TAP TO COPY CODE'}
               </span>
-            </button>
+            </motion.button>
 
-            <button
+            <motion.button
               type="button"
               onClick={() => void handleCopyAppLink()}
+              initial={{ x: 50, opacity: 0, rotate: 5 }}
+              animate={{
+                x: 0,
+                opacity: 1,
+                rotate: copiedLink ? [0, 4, -4, 0] : 0,
+                scale: copiedLink ? [1, 1.08, 1] : 1,
+                y: [0, -4, 0],
+              }}
+              transition={{
+                x: { type: 'spring', stiffness: 200, damping: 16, delay: 0.08 },
+                y: { duration: 4.9, repeat: Infinity, ease: 'easeInOut', delay: 0.7 },
+              }}
+              whileHover={{ scale: 1.07, rotate: 2 }}
+              whileTap={{ scale: 0.93 }}
               className="stamp-box px-4 py-2.5 sm:px-6 sm:py-3.5 text-center leading-tight lg:absolute lg:right-8 lg:top-2 z-10"
             >
               <span className="block font-poster text-sm sm:text-lg uppercase tracking-wide">
@@ -332,7 +437,7 @@ export function BlindDateStudio({
                 {copiedLink ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                 {copiedLink ? 'LINK COPIED' : 'COPY APP LINK'}
               </span>
-            </button>
+            </motion.button>
           </div>
         </div>
 
@@ -342,28 +447,41 @@ export function BlindDateStudio({
             <ReachingHandLeft className="w-36 lg:w-52 xl:w-60" />
           </div>
 
-          <PosterRoseArch className="w-52 sm:w-64 lg:w-72 relative z-10" />
+          <motion.div style={{ x: archX, y: archY }} className="relative z-10">
+            <PosterRoseArch className="w-52 sm:w-64 lg:w-72" />
+          </motion.div>
 
           <div className="hidden md:block absolute right-0 top-1/2 -translate-y-1/4 pointer-events-none">
             <ReachingHandRight className="w-36 lg:w-52 xl:w-60" />
           </div>
         </div>
 
-        {/* Giant Charcoal Display Title + Starbursts + Minimal Big Actions */}
+        {/* Giant Kinetic Charcoal Display Title + Starbursts + Minimal Big Actions */}
         <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 text-center mt-1">
-          <h1 className="font-poster text-5xl sm:text-7xl lg:text-[6rem] uppercase tracking-[0.06em] text-[#353334] leading-[0.9]">
-            BLIND DATE
-          </h1>
+          <KineticPosterTitle
+            text="BLIND DATE"
+            className="font-poster text-5xl sm:text-7xl lg:text-[6rem] uppercase tracking-[0.06em] text-[#353334] leading-[0.9]"
+          />
 
           <div className="mt-3 sm:mt-4 flex items-center justify-between gap-4">
             <div className="hidden sm:flex items-center gap-4 lg:gap-6 shrink-0">
               <WhiteStarburst className="w-18 h-18 lg:w-24 lg:h-24" />
-              <span className="font-poster text-2xl lg:text-3xl text-[#353334] tabular-timer">
+              <motion.span
+                initial={{ opacity: 0, scale: 0.5 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ type: 'spring', stiffness: 260, damping: 16, delay: 0.2 }}
+                className="font-poster text-2xl lg:text-3xl text-[#353334] tabular-timer"
+              >
                 05
-              </span>
+              </motion.span>
             </div>
 
-            <div className="flex-1 flex flex-col items-center">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ type: 'spring', stiffness: 240, damping: 22, delay: 0.18 }}
+              className="flex-1 flex flex-col items-center"
+            >
               <p className="font-poster text-lg sm:text-2xl uppercase tracking-wide text-[#353334]">
                 {discoverableProfiles.length > 0
                   ? 'START A 5-MINUTE ROOM OR JOIN BY CODE'
@@ -373,23 +491,27 @@ export function BlindDateStudio({
               {/* Purposeful Action Buttons */}
               {discoverableProfiles.length > 0 && (
                 <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-                  <button
+                  <motion.button
                     type="button"
                     disabled={Boolean(launchingUid)}
+                    whileHover={{ scale: 1.06, y: -2 }}
+                    whileTap={{ scale: 0.93 }}
                     onClick={() => void handleQuickBlindMatch()}
                     className="ink-btn min-h-[50px] px-7 py-2.5 rounded-[10px] font-poster text-lg uppercase tracking-wider inline-flex items-center gap-2 whitespace-nowrap"
                   >
                     <Shuffle className="w-4 h-4" />
                     {launchingUid ? 'OPENING...' : 'SURPRISE MATCH'}
-                  </button>
-                  <button
+                  </motion.button>
+                  <motion.button
                     type="button"
+                    whileHover={{ scale: 1.06, y: -2 }}
+                    whileTap={{ scale: 0.93 }}
                     onClick={onNavigateDiscover}
                     className="white-btn min-h-[50px] px-6 py-2.5 rounded-[10px] font-poster text-lg uppercase tracking-wider inline-flex items-center gap-2 whitespace-nowrap"
                   >
                     DISCOVER ({discoverableProfiles.length})
                     <ArrowRight className="w-4 h-4" />
-                  </button>
+                  </motion.button>
                 </div>
               )}
 
@@ -406,33 +528,47 @@ export function BlindDateStudio({
                   maxLength={20}
                   placeholder="ENTER FRIEND CODE"
                   aria-label="Member Friend Code"
-                  className="flex-1 min-h-[48px] px-4 py-2.5 rounded-[10px] bg-white border-2 border-[#353334] text-[#353334] text-sm font-bold uppercase tracking-wider tabular-timer placeholder:text-[#353334]/45 focus:outline-none focus:ring-2 focus:ring-white"
+                  className="flex-1 min-h-[48px] px-4 py-2.5 rounded-[10px] bg-white border-2 border-[#353334] text-[#353334] text-sm font-bold uppercase tracking-wider tabular-timer placeholder:text-[#353334]/45 focus:outline-none focus:ring-2 focus:ring-white transition-shadow"
                 />
-                <button
+                <motion.button
                   type="submit"
                   disabled={codeBusy || !inviteCode.trim()}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.93 }}
                   className="ink-btn min-h-[48px] px-6 py-2.5 rounded-[10px] font-poster text-base uppercase tracking-wider disabled:opacity-45 whitespace-nowrap shrink-0"
                 >
                   {codeBusy ? 'JOINING...' : 'JOIN ROOM'}
-                </button>
+                </motion.button>
               </form>
 
-              {codeFeedback && (
-                <p className="mt-2.5 text-sm font-bold uppercase tracking-wide text-white">
-                  {codeFeedback}
-                </p>
-              )}
+              <AnimatePresence>
+                {codeFeedback && (
+                  <motion.p
+                    initial={{ opacity: 0, y: 8, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    className="mt-2.5 text-sm font-bold uppercase tracking-wide text-white"
+                  >
+                    {codeFeedback}
+                  </motion.p>
+                )}
+              </AnimatePresence>
 
-              {/* Compact Inline Ready Members (Only Shown When Real Members Exist) */}
+              {/* Compact Inline Ready Members */}
               {discoverableProfiles.length > 0 && (
                 <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-                  {discoverableProfiles.slice(0, 4).map((member) => {
+                  {discoverableProfiles.slice(0, 4).map((member, idx) => {
                     const first = member.displayName.split(' ')[0];
                     return (
-                      <button
+                      <motion.button
                         key={member.uid}
                         type="button"
                         disabled={launchingUid === member.uid}
+                        initial={{ opacity: 0, y: 14, scale: 0.9 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        transition={{ delay: 0.25 + idx * 0.06, type: 'spring', stiffness: 300, damping: 20 }}
+                        whileHover={{ scale: 1.08, y: -2 }}
+                        whileTap={{ scale: 0.93 }}
                         onClick={async () => {
                           setLaunchingUid(member.uid);
                           try {
@@ -447,18 +583,23 @@ export function BlindDateStudio({
                         <span>
                           {first}, {member.age}
                         </span>
-                      </button>
+                      </motion.button>
                     );
                   })}
                 </div>
               )}
-            </div>
+            </motion.div>
 
             <div className="hidden sm:flex items-center gap-4 lg:gap-6 shrink-0">
-              <span className="font-poster text-2xl lg:text-3xl text-[#353334] tabular-timer">
+              <motion.span
+                initial={{ opacity: 0, scale: 0.5 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ type: 'spring', stiffness: 260, damping: 16, delay: 0.24 }}
+                className="font-poster text-2xl lg:text-3xl text-[#353334] tabular-timer"
+              >
                 00
-              </span>
-              <WhiteStarburst className="w-18 h-18 lg:w-24 lg:h-24" />
+              </motion.span>
+              <WhiteStarburst className="w-18 h-18 lg:w-24 lg:h-24" reverse />
             </div>
           </div>
         </div>
@@ -467,7 +608,7 @@ export function BlindDateStudio({
   }
 
   // =========================================================================
-  // 3. ACTIVE LIVE ROOM: ONE SINGLE POSTER-STYLED SPLIT STAGE
+  // 3. ACTIVE LIVE ROOM: ONE SINGLE POSTER-STYLED SPLIT STAGE (10000x ANIMATED)
   // =========================================================================
   const isRevealReady =
     activeRoom.status === 'reveal_ready' ||
@@ -507,17 +648,33 @@ export function BlindDateStudio({
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28 md:pb-12">
       {/* Compact Live Poster Top Strip */}
-      <div className="pb-5 border-b-2 border-[#353334]/20 flex flex-wrap items-center justify-between gap-4">
+      <motion.div
+        initial={{ opacity: 0, y: -16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+        className="pb-5 border-b-2 border-[#353334]/20 flex flex-wrap items-center justify-between gap-4"
+      >
         <div className="flex items-baseline gap-5 flex-wrap">
-          <h1 className="font-poster text-4xl sm:text-5xl uppercase text-[#353334] leading-none">
-            {firstName}, {partnerProfile.age}
-          </h1>
-          <span className="tabular-timer text-2xl sm:text-3xl font-bold text-white leading-none">
+          <KineticPosterTitle
+            text={`${firstName}, ${partnerProfile.age}`}
+            className="font-poster text-4xl sm:text-5xl uppercase text-[#353334] leading-none"
+          />
+          <span
+            className={`tabular-timer text-2xl sm:text-3xl font-bold text-white leading-none inline-block ${
+              !isKept && secondsLeft <= 60 && secondsLeft > 0 ? 'anim-urgent-beat' : ''
+            }`}
+          >
             {isKept ? 'UNLOCKED' : formattedClock}
           </span>
-          <span className="tabular-timer text-sm font-bold uppercase tracking-wider text-[#353334]">
+          <motion.span
+            key={effectiveClarity}
+            initial={{ scale: 1.35 }}
+            animate={{ scale: 1 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 16 }}
+            className="tabular-timer text-sm font-bold uppercase tracking-wider text-[#353334]"
+          >
             {effectiveClarity}% CLEAR
-          </span>
+          </motion.span>
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
@@ -526,34 +683,38 @@ export function BlindDateStudio({
               {rooms.slice(0, 4).map((room) => {
                 const selected = room.id === activeRoom.id;
                 return (
-                  <button
+                  <motion.button
                     key={room.id}
                     type="button"
+                    whileHover={{ scale: 1.06 }}
+                    whileTap={{ scale: 0.93 }}
                     onClick={() => onSelectRoom(room.id)}
                     className={`min-h-[38px] px-3.5 py-1 rounded-[10px] text-xs font-bold uppercase tracking-wider whitespace-nowrap ${
                       selected ? 'ink-btn' : 'stamp-box'
                     }`}
                   >
                     {room.partnerName.split(' ')[0]}
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
           )}
 
           {!isClosedPassed && (
-            <button
+            <motion.button
               type="button"
+              whileHover={{ scale: 1.06, rotate: dilemmaOpen ? 0 : -1.5 }}
+              whileTap={{ scale: 0.92 }}
               onClick={() => setDilemmaOpen((prev) => !prev)}
               className={`min-h-[42px] px-5 py-2 rounded-[10px] font-poster text-sm sm:text-base uppercase tracking-wider whitespace-nowrap shrink-0 ${
                 dilemmaOpen ? 'ink-btn' : 'white-btn'
               }`}
             >
               {dilemmaOpen ? 'CLOSE GAME' : 'PLAY GAME +20%'}
-            </button>
+            </motion.button>
           )}
         </div>
-      </div>
+      </motion.div>
 
       {/* Open 2-Column Poster Stage */}
       <div className="pt-7 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
@@ -582,7 +743,12 @@ export function BlindDateStudio({
           )}
 
           {partnerVouches[0] && (
-            <div className="pt-3 border-t-2 border-[#353334]/20">
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.15 }}
+              className="pt-3 border-t-2 border-[#353334]/20"
+            >
               <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white">
                 <ShieldCheck className="w-4 h-4 shrink-0" />
                 {partnerVouches[0].endorsementTag}
@@ -590,125 +756,171 @@ export function BlindDateStudio({
               <p className="mt-1 text-sm italic font-medium text-[#353334] leading-relaxed">
                 “{partnerVouches[0].note}” — {partnerVouches[0].authorName}
               </p>
-            </div>
+            </motion.div>
           )}
         </div>
 
-        {/* Right: Clean Open Chat + Inline Game / Unlock */}
+        {/* Right: Clean Open Chat + Animated Inline Game / Unlock */}
         <div className="lg:col-span-8 lg:pl-10 lg:border-l-2 lg:border-[#353334]/20 flex flex-col min-h-[520px]">
-          {dilemmaOpen && !isClosedPassed && (
-            <div className="mb-5 p-5 rounded-[14px] bg-[#353334] text-white border-2 border-white">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-widest text-[#F67772]">
-                    {nextDilemma.category} · +20% CLARITY
-                  </p>
-                  <h2 className="mt-1 font-poster text-2xl sm:text-3xl uppercase text-white leading-tight">
-                    {nextDilemma.prompt}
-                  </h2>
+          <AnimatePresence>
+            {dilemmaOpen && !isClosedPassed && (
+              <motion.div
+                key="dilemma-panel"
+                initial={{ opacity: 0, scale: 0.92, y: -18 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.92, y: -14 }}
+                transition={{ type: 'spring', stiffness: 320, damping: 22 }}
+                className="mb-5 p-5 rounded-[14px] bg-[#353334] text-white border-2 border-white shadow-xl"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-widest text-[#F67772]">
+                      {nextDilemma.category} · +20% CLARITY
+                    </p>
+                    <h2 className="mt-1 font-poster text-2xl sm:text-3xl uppercase text-white leading-tight">
+                      {nextDilemma.prompt}
+                    </h2>
+                  </div>
+                  <motion.button
+                    type="button"
+                    whileHover={{ rotate: 90, scale: 1.1 }}
+                    whileTap={{ scale: 0.9 }}
+                    onClick={() => setDilemmaOpen(false)}
+                    aria-label="Close game"
+                    className="w-9 h-9 rounded-[10px] border-2 border-white text-white hover:bg-white hover:text-[#353334] flex items-center justify-center shrink-0 transition-colors"
+                  >
+                    <X className="w-4 h-4" />
+                  </motion.button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setDilemmaOpen(false)}
-                  aria-label="Close game"
-                  className="w-9 h-9 rounded-[10px] border-2 border-white text-white hover:bg-white hover:text-[#353334] flex items-center justify-center shrink-0 transition-colors"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
 
-              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => void handlePickDilemmaOption('A')}
-                  className="text-left min-h-[60px] p-4 rounded-[10px] bg-white text-[#353334] hover:bg-[#79A9F6] hover:text-white transition-colors"
-                >
-                  <span className="text-xs font-bold uppercase tracking-wider opacity-75">
-                    CHOICE A
-                  </span>
-                  <p className="mt-0.5 text-sm font-bold">{nextDilemma.optionA}</p>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void handlePickDilemmaOption('B')}
-                  className="text-left min-h-[60px] p-4 rounded-[10px] bg-white text-[#353334] hover:bg-[#79A9F6] hover:text-white transition-colors"
-                >
-                  <span className="text-xs font-bold uppercase tracking-wider opacity-75">
-                    CHOICE B
-                  </span>
-                  <p className="mt-0.5 text-sm font-bold">{nextDilemma.optionB}</p>
-                </button>
-              </div>
-            </div>
-          )}
+                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <motion.button
+                    type="button"
+                    whileHover={{ scale: 1.03, y: -3 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => void handlePickDilemmaOption('A')}
+                    className="text-left min-h-[60px] p-4 rounded-[10px] bg-white text-[#353334] hover:bg-[#79A9F6] hover:text-white transition-colors"
+                  >
+                    <span className="text-xs font-bold uppercase tracking-wider opacity-75">
+                      CHOICE A
+                    </span>
+                    <p className="mt-0.5 text-sm font-bold">{nextDilemma.optionA}</p>
+                  </motion.button>
+                  <motion.button
+                    type="button"
+                    whileHover={{ scale: 1.03, y: -3 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => void handlePickDilemmaOption('B')}
+                    className="text-left min-h-[60px] p-4 rounded-[10px] bg-white text-[#353334] hover:bg-[#79A9F6] hover:text-white transition-colors"
+                  >
+                    <span className="text-xs font-bold uppercase tracking-wider opacity-75">
+                      CHOICE B
+                    </span>
+                    <p className="mt-0.5 text-sm font-bold">{nextDilemma.optionB}</p>
+                  </motion.button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-          {isRevealReady && !isKept && !isClosedPassed && (
-            <div className="mb-5 p-4 rounded-[14px] bg-[#353334] text-white border-2 border-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <p className="font-poster text-xl sm:text-2xl uppercase inline-flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-[#F67772]" />
-                UNLOCK {firstName}’S PHOTO?
-              </p>
-              <div className="flex items-center gap-2.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => void onPassGracefully()}
-                  className="stamp-box min-h-[42px] px-4 py-1.5 text-xs font-bold uppercase tracking-wider whitespace-nowrap"
-                >
-                  PASS
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void onKeepSpark()}
-                  className="white-btn inline-flex items-center gap-1.5 min-h-[42px] px-5 py-1.5 rounded-[10px] text-xs font-bold uppercase tracking-wider whitespace-nowrap"
-                >
-                  <Heart className="w-4 h-4 text-[#F67772]" />
-                  KEEP &amp; UNLOCK
-                </button>
-              </div>
-            </div>
-          )}
+          <AnimatePresence>
+            {isRevealReady && !isKept && !isClosedPassed && (
+              <motion.div
+                key="unlock-banner"
+                initial={{ opacity: 0, scale: 0.9, y: -16 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.92, y: -10 }}
+                transition={{ type: 'spring', stiffness: 320, damping: 20 }}
+                className="mb-5 p-4 rounded-[14px] bg-[#353334] text-white border-2 border-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xl"
+              >
+                <p className="font-poster text-xl sm:text-2xl uppercase inline-flex items-center gap-2">
+                  <motion.span
+                    animate={{ rotate: [0, 18, -18, 0], scale: [1, 1.2, 1] }}
+                    transition={{ duration: 1.8, repeat: Infinity }}
+                    className="inline-flex"
+                  >
+                    <Sparkles className="w-5 h-5 text-[#F67772]" />
+                  </motion.span>
+                  UNLOCK {firstName}’S PHOTO?
+                </p>
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <motion.button
+                    type="button"
+                    whileHover={{ scale: 1.06 }}
+                    whileTap={{ scale: 0.93 }}
+                    onClick={() => void onPassGracefully()}
+                    className="stamp-box min-h-[42px] px-4 py-1.5 text-xs font-bold uppercase tracking-wider whitespace-nowrap"
+                  >
+                    PASS
+                  </motion.button>
+                  <motion.button
+                    type="button"
+                    whileHover={{ scale: 1.07 }}
+                    whileTap={{ scale: 0.93 }}
+                    onClick={() => void onKeepSpark()}
+                    className="white-btn inline-flex items-center gap-1.5 min-h-[42px] px-5 py-1.5 rounded-[10px] text-xs font-bold uppercase tracking-wider whitespace-nowrap"
+                  >
+                    <Heart className="w-4 h-4 text-[#F67772]" />
+                    KEEP &amp; UNLOCK
+                  </motion.button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-          {/* Open Messages Stream */}
+          {/* Open Messages Stream with Directional Spring Pops */}
           <div className="flex-1 overflow-y-auto pb-5 space-y-4 max-h-[430px]">
             {messages.length === 0 ? (
-              <p className="py-12 text-center font-poster text-xl uppercase text-[#353334]/75">
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="py-12 text-center font-poster text-xl uppercase text-[#353334]/75"
+              >
                 SAY HI TO {firstName} TO START CLEARING THE PHOTO.
-              </p>
+              </motion.p>
             ) : (
-              messages.map((msg) => {
-                if (msg.kind === 'system' || msg.kind === 'dilemma') {
+              <AnimatePresence initial={false}>
+                {messages.map((msg) => {
+                  if (msg.kind === 'system' || msg.kind === 'dilemma') {
+                    return (
+                      <motion.p
+                        key={msg.id}
+                        initial={{ opacity: 0, scale: 0.86, y: 10 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        transition={{ type: 'spring', stiffness: 340, damping: 22 }}
+                        className="text-center py-1.5 text-xs font-bold uppercase tracking-wider text-white"
+                      >
+                        {msg.text}
+                      </motion.p>
+                    );
+                  }
+
+                  const isOwn = msg.authorUid === currentUid;
+
                   return (
-                    <p
+                    <motion.div
                       key={msg.id}
-                      className="text-center py-1.5 text-xs font-bold uppercase tracking-wider text-white"
+                      initial={{ opacity: 0, x: isOwn ? 28 : -28, scale: 0.9 }}
+                      animate={{ opacity: 1, x: 0, scale: 1 }}
+                      transition={{ type: 'spring', stiffness: 360, damping: 24 }}
+                      className={`flex flex-col ${isOwn ? 'items-end' : 'items-start'}`}
                     >
-                      {msg.text}
-                    </p>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#353334]/70 mb-1 px-1">
+                        {isOwn ? 'You' : msg.senderName}
+                      </span>
+                      <div
+                        className={`max-w-[82%] rounded-[14px] px-4 py-3 text-base font-medium leading-relaxed shadow-xs ${
+                          isOwn
+                            ? 'bg-white text-[#353334] rounded-br-xs'
+                            : 'bg-[#353334] text-white rounded-bl-xs'
+                        }`}
+                      >
+                        {msg.text}
+                      </div>
+                    </motion.div>
                   );
-                }
-
-                const isOwn = msg.authorUid === currentUid;
-
-                return (
-                  <div
-                    key={msg.id}
-                    className={`flex flex-col ${isOwn ? 'items-end' : 'items-start'}`}
-                  >
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#353334]/70 mb-1 px-1">
-                      {isOwn ? 'You' : msg.senderName}
-                    </span>
-                    <div
-                      className={`max-w-[82%] rounded-[14px] px-4 py-3 text-base font-medium leading-relaxed ${
-                        isOwn
-                          ? 'bg-white text-[#353334] rounded-br-xs'
-                          : 'bg-[#353334] text-white rounded-bl-xs'
-                      }`}
-                    >
-                      {msg.text}
-                    </div>
-                  </div>
-                );
-              })
+                })}
+              </AnimatePresence>
             )}
             <div ref={chatEndRef} />
           </div>
@@ -718,15 +930,20 @@ export function BlindDateStudio({
             <div className="pt-4 border-t-2 border-[#353334]/20">
               {messages.length <= 2 && (
                 <div className="flex items-center gap-2 overflow-x-auto pb-3">
-                  {CONVERSATION_PROMPTS.map((hook) => (
-                    <button
+                  {CONVERSATION_PROMPTS.map((hook, idx) => (
+                    <motion.button
                       key={hook}
                       type="button"
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: idx * 0.06 }}
+                      whileHover={{ scale: 1.06, y: -2 }}
+                      whileTap={{ scale: 0.94 }}
                       onClick={() => setDraft(hook)}
                       className="stamp-box min-h-[34px] text-xs font-bold uppercase tracking-wide px-3.5 py-1 whitespace-nowrap shrink-0"
                     >
                       {hook}
-                    </button>
+                    </motion.button>
                   ))}
                 </div>
               )}
@@ -738,17 +955,19 @@ export function BlindDateStudio({
                   onChange={(e) => setDraft(e.target.value)}
                   maxLength={VALIDATION_LIMITS.MESSAGE_MAX}
                   placeholder={`Message ${firstName}...`}
-                  className="flex-1 min-h-[48px] px-4 py-2.5 rounded-[10px] bg-white border-2 border-[#353334] text-base font-medium text-[#353334] placeholder:text-[#353334]/45 focus:outline-none focus:ring-2 focus:ring-white"
+                  className="flex-1 min-h-[48px] px-4 py-2.5 rounded-[10px] bg-white border-2 border-[#353334] text-base font-medium text-[#353334] placeholder:text-[#353334]/45 focus:outline-none focus:ring-2 focus:ring-white transition-shadow"
                 />
 
-                <button
+                <motion.button
                   type="submit"
                   disabled={!draft.trim() || sending}
+                  whileHover={{ scale: 1.08, rotate: -6 }}
+                  whileTap={{ scale: 0.88 }}
                   aria-label="Send message"
                   className="ink-btn w-12 h-12 rounded-[10px] flex items-center justify-center disabled:opacity-40 shrink-0"
                 >
                   <Send className="w-5 h-5" />
-                </button>
+                </motion.button>
               </form>
             </div>
           ) : (
@@ -756,13 +975,15 @@ export function BlindDateStudio({
               <p className="text-sm font-bold uppercase tracking-wider text-[#353334]">
                 CHAT CLOSED KINDLY.
               </p>
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.94 }}
                 onClick={onNavigateDiscover}
                 className="ink-btn min-h-[44px] px-5 py-2 rounded-[10px] font-poster text-base uppercase tracking-wider whitespace-nowrap"
               >
                 OPEN DISCOVER
-              </button>
+              </motion.button>
             </div>
           )}
         </div>

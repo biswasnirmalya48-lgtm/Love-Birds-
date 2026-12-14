@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, Check, Copy, ShieldCheck, Trash2 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { PublicProfile, VALIDATION_LIMITS, WingmanVouchItem } from '../types';
-import { WhiteStarburst } from './PlayfulArtwork';
+import { KineticPosterTitle, WhiteStarburst } from './PlayfulArtwork';
 
 const ENDORSEMENT_OPTIONS = [
   'Always shows up',
@@ -132,25 +133,34 @@ export function WingmanHubView({
 
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-28 md:pb-16">
-      {/* Poster Top Band: WINGMAN + Crisp White Stamp Code */}
+      {/* Poster Top Band: WINGMAN + Animated White Stamp Code */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b-2 border-[#353334]/20">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="font-poster text-5xl sm:text-6xl uppercase text-[#353334] leading-none">
-              WINGMAN
-            </h1>
+            <KineticPosterTitle
+              text="WINGMAN"
+              className="font-poster text-5xl sm:text-6xl uppercase text-[#353334] leading-none"
+            />
             <WhiteStarburst className="w-10 h-10 sm:w-12 sm:h-12 shrink-0" />
           </div>
-          <p className="mt-2 text-sm sm:text-base font-bold italic uppercase tracking-wide text-[#353334]/85">
+          <motion.p
+            initial={{ opacity: 0, x: -12 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.14 }}
+            className="mt-2 text-sm sm:text-base font-bold italic uppercase tracking-wide text-[#353334]/85"
+          >
             SHARE YOUR CODE SO REAL FRIENDS CAN VOUCH FOR YOU
-          </p>
+          </motion.p>
         </div>
 
         <div className="shrink-0">
           {isSignedIn && myCode ? (
-            <button
+            <motion.button
               type="button"
               onClick={() => void handleCopyCode()}
+              animate={copied ? { scale: [1, 1.09, 1], rotate: [0, -3, 3, 0] } : {}}
+              whileHover={{ scale: 1.05, rotate: -1 }}
+              whileTap={{ scale: 0.93 }}
               className="stamp-box px-6 py-3 text-left flex items-center gap-4"
             >
               <div>
@@ -165,16 +175,18 @@ export function WingmanHubView({
                 {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 {copied ? 'COPIED' : 'COPY'}
               </span>
-            </button>
+            </motion.button>
           ) : (
-            <button
+            <motion.button
               type="button"
+              whileHover={{ scale: 1.06, y: -2 }}
+              whileTap={{ scale: 0.93 }}
               onClick={onPromptSignIn}
               className="ink-btn min-h-[50px] px-7 py-2.5 rounded-[10px] font-poster text-lg uppercase tracking-wider inline-flex items-center gap-2 whitespace-nowrap"
             >
               SIGN IN FOR YOUR CODE
               <ArrowRight className="w-5 h-5" />
-            </button>
+            </motion.button>
           )}
         </div>
       </div>
@@ -182,7 +194,12 @@ export function WingmanHubView({
       {/* Open 2-Column Poster Layout (Zero Cards) */}
       <div className="pt-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
         {/* Left: Write a Friend Note */}
-        <div className="lg:col-span-6">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ type: 'spring', stiffness: 240, damping: 24, delay: 0.08 }}
+          className="lg:col-span-6"
+        >
           <h2 className="font-poster text-3xl sm:text-4xl uppercase text-[#353334]">
             WRITE A FRIEND NOTE
           </h2>
@@ -206,7 +223,7 @@ export function WingmanHubView({
                   onChange={(e) => setWingmanCode(e.target.value.toUpperCase())}
                   maxLength={20}
                   placeholder="ENTER CODE"
-                  className="w-full min-h-[46px] px-4 py-2.5 rounded-[10px] bg-white border-2 border-[#353334] text-[#353334] text-sm font-bold tabular-timer placeholder:text-[#353334]/45 focus:outline-none focus:ring-2 focus:ring-white"
+                  className="w-full min-h-[46px] px-4 py-2.5 rounded-[10px] bg-white border-2 border-[#353334] text-[#353334] text-sm font-bold tabular-timer placeholder:text-[#353334]/45 focus:outline-none focus:ring-2 focus:ring-white transition-shadow"
                 />
               </div>
 
@@ -224,7 +241,7 @@ export function WingmanHubView({
                   onChange={(e) => setRelationship(e.target.value)}
                   maxLength={VALIDATION_LIMITS.VOUCH_RELATIONSHIP_MAX}
                   placeholder="e.g. College roommate"
-                  className="w-full min-h-[46px] px-4 py-2.5 rounded-[10px] bg-white border-2 border-[#353334] text-[#353334] text-sm font-medium placeholder:text-[#353334]/45 focus:outline-none focus:ring-2 focus:ring-white"
+                  className="w-full min-h-[46px] px-4 py-2.5 rounded-[10px] bg-white border-2 border-[#353334] text-[#353334] text-sm font-medium placeholder:text-[#353334]/45 focus:outline-none focus:ring-2 focus:ring-white transition-shadow"
                 />
               </div>
             </div>
@@ -235,16 +252,18 @@ export function WingmanHubView({
               </span>
               <div className="flex flex-wrap gap-2">
                 {ENDORSEMENT_OPTIONS.map((tag) => (
-                  <button
+                  <motion.button
                     key={tag}
                     type="button"
+                    whileHover={{ scale: 1.07, y: -2 }}
+                    whileTap={{ scale: 0.92 }}
                     onClick={() => setEndorsementTag(tag)}
                     className={`min-h-[40px] px-4 py-1.5 rounded-[10px] text-xs font-bold uppercase tracking-wider ${
                       endorsementTag === tag ? 'ink-btn' : 'stamp-box'
                     }`}
                   >
                     {tag}
-                  </button>
+                  </motion.button>
                 ))}
               </div>
             </div>
@@ -268,19 +287,28 @@ export function WingmanHubView({
                 onChange={(e) => setNote(e.target.value)}
                 maxLength={VALIDATION_LIMITS.VOUCH_NOTE_MAX}
                 placeholder="Share one real thing that makes them great to date..."
-                className="w-full px-4 py-3 rounded-[10px] bg-white border-2 border-[#353334] text-[#353334] text-sm font-medium placeholder:text-[#353334]/45 leading-relaxed focus:outline-none focus:ring-2 focus:ring-white"
+                className="w-full px-4 py-3 rounded-[10px] bg-white border-2 border-[#353334] text-[#353334] text-sm font-medium placeholder:text-[#353334]/45 leading-relaxed focus:outline-none focus:ring-2 focus:ring-white transition-shadow"
               />
             </div>
 
-            {feedback && (
-              <p className="text-sm font-bold uppercase tracking-wide text-white">
-                {feedback.text}
-              </p>
-            )}
+            <AnimatePresence>
+              {feedback && (
+                <motion.p
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  className="text-sm font-bold uppercase tracking-wide text-white"
+                >
+                  {feedback.text}
+                </motion.p>
+              )}
+            </AnimatePresence>
 
-            <button
+            <motion.button
               type="submit"
               disabled={submitting}
+              whileHover={{ scale: 1.05, y: -2 }}
+              whileTap={{ scale: 0.93 }}
               className="ink-btn min-h-[50px] px-7 py-2.5 rounded-[10px] font-poster text-lg uppercase tracking-wider disabled:opacity-45"
             >
               {submitting
@@ -288,12 +316,17 @@ export function WingmanHubView({
                 : isSignedIn
                   ? 'POST FRIEND NOTE'
                   : 'SIGN IN TO POST'}
-            </button>
+            </motion.button>
           </form>
-        </div>
+        </motion.div>
 
-        {/* Right: Open Hairline-Divided Friend Notes */}
-        <div className="lg:col-span-6 lg:pl-10 lg:border-l-2 lg:border-[#353334]/20 space-y-10">
+        {/* Right: Open Hairline-Divided Friend Notes with AnimatePresence */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ type: 'spring', stiffness: 240, damping: 24, delay: 0.14 }}
+          className="lg:col-span-6 lg:pl-10 lg:border-l-2 lg:border-[#353334]/20 space-y-10"
+        >
           <div>
             <h2 className="font-poster text-2xl sm:text-3xl uppercase text-[#353334]">
               NOTES ON YOUR PROFILE ({receivedVouches.length})
@@ -304,30 +337,42 @@ export function WingmanHubView({
               </p>
             ) : (
               <div className="mt-4 divide-y-2 divide-[#353334]/15">
-                {receivedVouches.map((vouch) => (
-                  <div key={vouch.id} className="py-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-white inline-flex items-center gap-1.5">
-                        <ShieldCheck className="w-4 h-4" />
-                        {vouch.endorsementTag}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => void onDeleteVouch(vouch.id)}
-                        aria-label="Remove note"
-                        className="w-8 h-8 rounded-[8px] text-[#353334] flex items-center justify-center hover:bg-[#353334] hover:text-white transition-colors"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                    <p className="mt-1.5 text-base font-medium italic text-[#353334] leading-relaxed">
-                      “{vouch.note}”
-                    </p>
-                    <p className="mt-1 text-xs font-bold uppercase tracking-wider text-[#353334]/75">
-                      — {vouch.authorName} ({vouch.relationship})
-                    </p>
-                  </div>
-                ))}
+                <AnimatePresence>
+                  {receivedVouches.map((vouch) => (
+                    <motion.div
+                      key={vouch.id}
+                      layout
+                      initial={{ opacity: 0, y: 16, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, x: 40, scale: 0.92 }}
+                      transition={{ type: 'spring', stiffness: 300, damping: 24 }}
+                      className="py-4"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold uppercase tracking-wider text-white inline-flex items-center gap-1.5">
+                          <ShieldCheck className="w-4 h-4" />
+                          {vouch.endorsementTag}
+                        </span>
+                        <motion.button
+                          type="button"
+                          whileHover={{ scale: 1.15, rotate: 8 }}
+                          whileTap={{ scale: 0.88 }}
+                          onClick={() => void onDeleteVouch(vouch.id)}
+                          aria-label="Remove note"
+                          className="w-8 h-8 rounded-[8px] text-[#353334] flex items-center justify-center hover:bg-[#353334] hover:text-white transition-colors"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </motion.button>
+                      </div>
+                      <p className="mt-1.5 text-base font-medium italic text-[#353334] leading-relaxed">
+                        “{vouch.note}”
+                      </p>
+                      <p className="mt-1 text-xs font-bold uppercase tracking-wider text-[#353334]/75">
+                        — {vouch.authorName} ({vouch.relationship})
+                      </p>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
               </div>
             )}
           </div>
@@ -342,42 +387,54 @@ export function WingmanHubView({
               </p>
             ) : (
               <div className="mt-4 divide-y-2 divide-[#353334]/15">
-                {vouches.map((vouch) => {
-                  const canDelete =
-                    isSignedIn &&
-                    (vouch.authorId === currentUid || vouch.targetUserId === currentUid);
+                <AnimatePresence>
+                  {vouches.map((vouch) => {
+                    const canDelete =
+                      isSignedIn &&
+                      (vouch.authorId === currentUid || vouch.targetUserId === currentUid);
 
-                  return (
-                    <article key={vouch.id} className="py-4">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold uppercase tracking-wider text-white inline-flex items-center gap-1.5">
-                          <ShieldCheck className="w-4 h-4" />
-                          {vouch.endorsementTag}
-                        </span>
-                        {canDelete && (
-                          <button
-                            type="button"
-                            onClick={() => void onDeleteVouch(vouch.id)}
-                            aria-label="Delete note"
-                            className="w-8 h-8 rounded-[8px] text-[#353334] flex items-center justify-center hover:bg-[#353334] hover:text-white transition-colors"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        )}
-                      </div>
-                      <p className="mt-1.5 text-base font-medium italic text-[#353334] leading-relaxed">
-                        “{vouch.note}”
-                      </p>
-                      <p className="mt-1 text-xs font-bold uppercase tracking-wider text-[#353334]/75">
-                        FOR {resolveTargetName(vouch.targetUserId, vouch.targetWingmanCode)} · BY {vouch.authorName}
-                      </p>
-                    </article>
-                  );
-                })}
+                    return (
+                      <motion.article
+                        key={vouch.id}
+                        layout
+                        initial={{ opacity: 0, y: 16 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, x: 40, scale: 0.92 }}
+                        transition={{ type: 'spring', stiffness: 300, damping: 24 }}
+                        className="py-4"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-bold uppercase tracking-wider text-white inline-flex items-center gap-1.5">
+                            <ShieldCheck className="w-4 h-4" />
+                            {vouch.endorsementTag}
+                          </span>
+                          {canDelete && (
+                            <motion.button
+                              type="button"
+                              whileHover={{ scale: 1.15, rotate: 8 }}
+                              whileTap={{ scale: 0.88 }}
+                              onClick={() => void onDeleteVouch(vouch.id)}
+                              aria-label="Delete note"
+                              className="w-8 h-8 rounded-[8px] text-[#353334] flex items-center justify-center hover:bg-[#353334] hover:text-white transition-colors"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </motion.button>
+                          )}
+                        </div>
+                        <p className="mt-1.5 text-base font-medium italic text-[#353334] leading-relaxed">
+                          “{vouch.note}”
+                        </p>
+                        <p className="mt-1 text-xs font-bold uppercase tracking-wider text-[#353334]/75">
+                          FOR {resolveTargetName(vouch.targetUserId, vouch.targetWingmanCode)} · BY {vouch.authorName}
+                        </p>
+                      </motion.article>
+                    );
+                  })}
+                </AnimatePresence>
               </div>
             )}
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );
