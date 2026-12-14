@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, LogOut, Mic, Square, X } from 'lucide-react';
 import { PublicProfile, VALIDATION_LIMITS } from '../types';
-import { LoveBirdsHeroCartoon } from './PlayfulArtwork';
+import { PosterRoseArch } from './PlayfulArtwork';
 import { VoiceVibePlayer } from './VoiceVibePlayer';
 
 interface ProfileDrawerProps {
@@ -150,9 +150,9 @@ export function ProfileDrawer({
         interests,
         isDiscoverable,
       });
-      setStatusMsg('Profile saved.');
+      setStatusMsg('PROFILE SAVED.');
     } catch {
-      setStatusMsg('Could not save right now. Please try again.');
+      setStatusMsg('COULD NOT SAVE RIGHT NOW. TRY AGAIN.');
     } finally {
       setSaving(false);
     }
@@ -160,54 +160,56 @@ export function ProfileDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/75"
+      className="fixed inset-0 z-50 flex justify-end bg-[#353334]/75"
       role="dialog"
       aria-modal="true"
       aria-label="Your LoveBirds Profile"
     >
-      <div className="w-full max-w-lg bg-[#141416] text-white h-full overflow-y-auto border-l-2 border-white/15 p-6 sm:p-8 flex flex-col">
-        <div className="flex items-center justify-between gap-4 pb-5 border-b border-white/12">
+      <div className="w-full max-w-lg bg-[#F67772] text-[#353334] h-full overflow-y-auto border-l-2 border-[#353334] p-6 sm:p-8 flex flex-col">
+        <div className="flex items-center justify-between gap-4 pb-5 border-b-2 border-[#353334]/20">
           <div>
-            <h2 className="font-cartoon text-3xl font-bold text-white">
-              {isSignedIn ? 'Your Profile' : 'Sign In'}
+            <h2 className="font-poster text-3xl sm:text-4xl uppercase text-[#353334] leading-none">
+              {isSignedIn ? 'YOUR PROFILE' : 'SIGN IN'}
             </h2>
             {userEmail && (
-              <p className="text-xs text-white/60 mt-0.5">{userEmail}</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-white mt-1">
+                {userEmail}
+              </p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close profile panel"
-            className="w-10 h-10 rounded-full bg-white text-[#141416] cartoon-btn flex items-center justify-center hover:bg-[#F9D45C] shrink-0"
+            className="ink-btn w-10 h-10 rounded-[10px] flex items-center justify-center shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {!isSignedIn ? (
-          <div className="py-10 flex-1 flex flex-col justify-center items-center text-center">
-            <LoveBirdsHeroCartoon className="w-48 h-40" />
-            <h3 className="mt-4 font-cartoon text-3xl font-bold text-[#F9D45C]">
-              Join LoveBirds
+          <div className="py-8 flex-1 flex flex-col justify-center items-center text-center">
+            <PosterRoseArch className="w-52" />
+            <h3 className="mt-5 font-poster text-4xl uppercase text-[#353334] leading-none">
+              JOIN LOVEBIRDS
             </h3>
-            <p className="mt-3 text-base text-white/75 leading-relaxed max-w-sm">
-              Sign in with Google to create your real profile, record a 15-second voice intro, and get your Friend Code.
+            <p className="mt-3 text-sm sm:text-base font-bold uppercase tracking-wide text-[#353334]/85 leading-relaxed max-w-sm">
+              CREATE YOUR REAL PROFILE, RECORD A 15S VOICE INTRO, AND GET YOUR FRIEND CODE.
             </p>
             <button
               type="button"
               onClick={() => void onSignIn()}
-              className="mt-7 w-full max-w-xs min-h-[50px] px-6 py-3 rounded-full bg-[#FA664B] text-[#141416] cartoon-btn text-base font-bold inline-flex items-center justify-center gap-2 hover:bg-[#FF7F68]"
+              className="mt-7 w-full max-w-xs ink-btn min-h-[52px] px-6 py-3 rounded-[10px] font-poster text-lg uppercase tracking-wider inline-flex items-center justify-center gap-2"
             >
-              Continue with Google
-              <ArrowRight className="w-4 h-4" />
+              CONTINUE WITH GOOGLE
+              <ArrowRight className="w-5 h-5" />
             </button>
           </div>
         ) : (
           <form onSubmit={handleSave} className="mt-6 space-y-5 flex-1">
             <div className="grid grid-cols-3 gap-3.5">
               <div className="col-span-2">
-                <label className="block text-xs font-bold uppercase text-white/70 mb-1.5">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#353334] mb-1.5">
                   Name
                 </label>
                 <input
@@ -217,11 +219,11 @@ export function ProfileDrawer({
                   maxLength={VALIDATION_LIMITS.DISPLAY_NAME_MAX}
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="w-full min-h-[44px] px-4 py-2 rounded-full bg-[#222226] border-2 border-white/15 text-sm text-white focus:outline-none focus:border-[#F9D45C]"
+                  className="w-full min-h-[44px] px-4 py-2 rounded-[10px] bg-white border-2 border-[#353334] text-sm font-medium text-[#353334] focus:outline-none focus:ring-2 focus:ring-white"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold uppercase text-white/70 mb-1.5">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#353334] mb-1.5">
                   Age
                 </label>
                 <input
@@ -230,14 +232,14 @@ export function ProfileDrawer({
                   max={99}
                   value={age}
                   onChange={(e) => setAge(Number(e.target.value))}
-                  className="w-full min-h-[44px] px-4 py-2 rounded-full bg-[#222226] border-2 border-white/15 text-sm tabular-timer text-white focus:outline-none focus:border-[#F9D45C]"
+                  className="w-full min-h-[44px] px-4 py-2 rounded-[10px] bg-white border-2 border-[#353334] text-sm font-bold tabular-timer text-[#353334] focus:outline-none focus:ring-2 focus:ring-white"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block text-xs font-bold uppercase text-white/70 mb-1.5">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#353334] mb-1.5">
                   City
                 </label>
                 <input
@@ -247,11 +249,11 @@ export function ProfileDrawer({
                   maxLength={VALIDATION_LIMITS.CITY_MAX}
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="w-full min-h-[44px] px-4 py-2 rounded-full bg-[#222226] border-2 border-white/15 text-sm text-white focus:outline-none focus:border-[#F9D45C]"
+                  className="w-full min-h-[44px] px-4 py-2 rounded-[10px] bg-white border-2 border-[#353334] text-sm font-medium text-[#353334] focus:outline-none focus:ring-2 focus:ring-white"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold uppercase text-white/70 mb-1.5">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#353334] mb-1.5">
                   What you do
                 </label>
                 <input
@@ -261,13 +263,13 @@ export function ProfileDrawer({
                   maxLength={VALIDATION_LIMITS.PROFESSION_MAX}
                   value={profession}
                   onChange={(e) => setProfession(e.target.value)}
-                  className="w-full min-h-[44px] px-4 py-2 rounded-full bg-[#222226] border-2 border-white/15 text-sm text-white focus:outline-none focus:border-[#F9D45C]"
+                  className="w-full min-h-[44px] px-4 py-2 rounded-[10px] bg-white border-2 border-[#353334] text-sm font-medium text-[#353334] focus:outline-none focus:ring-2 focus:ring-white"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase text-white/70 mb-1.5">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#353334] mb-1.5">
                 About you
               </label>
               <textarea
@@ -276,52 +278,52 @@ export function ProfileDrawer({
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 placeholder="Write a short intro about yourself..."
-                className="w-full px-4 py-2.5 rounded-2xl bg-[#222226] border-2 border-white/15 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-[#F9D45C]"
+                className="w-full px-4 py-2.5 rounded-[10px] bg-white border-2 border-[#353334] text-sm font-medium text-[#353334] placeholder:text-[#353334]/45 focus:outline-none focus:ring-2 focus:ring-white"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase text-white/70 mb-1.5">
-                Interests (up to 5, separated by commas)
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#353334] mb-1.5">
+                Interests (up to 5, comma separated)
               </label>
               <input
                 type="text"
                 value={interestsText}
                 onChange={(e) => setInterestsText(e.target.value)}
                 placeholder="Coffee, Movies, Music, Cooking"
-                className="w-full min-h-[44px] px-4 py-2 rounded-full bg-[#222226] border-2 border-white/15 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-[#F9D45C]"
+                className="w-full min-h-[44px] px-4 py-2 rounded-[10px] bg-white border-2 border-[#353334] text-sm font-medium text-[#353334] placeholder:text-[#353334]/45 focus:outline-none focus:ring-2 focus:ring-white"
               />
             </div>
 
-            <div className="pt-4 border-t border-white/12 space-y-3">
+            <div className="pt-4 border-t-2 border-[#353334]/20 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold uppercase text-[#F9D45C]">
-                  15-Second Voice Intro
+                <span className="text-xs font-bold uppercase tracking-wider text-white">
+                  15-SECOND VOICE INTRO
                 </span>
                 <button
                   type="button"
                   onClick={isRecording ? stopRecording : () => void startRecording()}
-                  className={`min-h-[40px] px-4 py-1.5 rounded-full text-xs font-bold cartoon-btn inline-flex items-center gap-1.5 whitespace-nowrap ${
-                    isRecording
-                      ? 'bg-[#FA664B] text-[#141416]'
-                      : 'bg-[#B8E6FE] text-[#141416]'
+                  className={`min-h-[40px] px-4 py-1.5 rounded-[10px] text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 whitespace-nowrap ${
+                    isRecording ? 'ink-btn' : 'white-btn'
                   }`}
                 >
                   {isRecording ? (
                     <>
                       <Square className="w-3.5 h-3.5" />
-                      Stop (0:{String(recordSec).padStart(2, '0')})
+                      STOP (0:{String(recordSec).padStart(2, '0')})
                     </>
                   ) : (
                     <>
                       <Mic className="w-3.5 h-3.5" />
-                      {recordedAudioUrl ? 'Record Again' : 'Record Voice'}
+                      {recordedAudioUrl ? 'RECORD AGAIN' : 'RECORD VOICE'}
                     </>
                   )}
                 </button>
               </div>
 
-              {micError && <p className="text-xs text-[#F9D45C]">{micError}</p>}
+              {micError && (
+                <p className="text-xs font-bold uppercase text-white">{micError}</p>
+              )}
 
               <input
                 type="text"
@@ -329,7 +331,7 @@ export function ProfileDrawer({
                 value={voicePromptTitle}
                 onChange={(e) => setVoicePromptTitle(e.target.value)}
                 placeholder="Prompt title (e.g. My ideal Sunday)"
-                className="w-full min-h-[44px] px-4 py-2 rounded-full bg-[#222226] border-2 border-white/15 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-[#F9D45C]"
+                className="w-full min-h-[44px] px-4 py-2 rounded-[10px] bg-white border-2 border-[#353334] text-sm font-medium text-[#353334] placeholder:text-[#353334]/45 focus:outline-none focus:ring-2 focus:ring-white"
               />
               <textarea
                 rows={2}
@@ -337,7 +339,7 @@ export function ProfileDrawer({
                 value={voiceTranscript}
                 onChange={(e) => setVoiceTranscript(e.target.value)}
                 placeholder="Write what you say in your clip..."
-                className="w-full px-4 py-2.5 rounded-2xl bg-[#222226] border-2 border-white/15 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-[#F9D45C]"
+                className="w-full px-4 py-2.5 rounded-[10px] bg-white border-2 border-[#353334] text-sm font-medium text-[#353334] placeholder:text-[#353334]/45 focus:outline-none focus:ring-2 focus:ring-white"
               />
 
               {(voiceTranscript || recordedAudioUrl) && (
@@ -352,39 +354,39 @@ export function ProfileDrawer({
             </div>
 
             <label className="flex items-center justify-between gap-3 py-2 cursor-pointer">
-              <span className="text-sm font-semibold text-white">
-                Show my profile in Discover
+              <span className="text-sm font-bold uppercase tracking-wider text-[#353334]">
+                SHOW MY PROFILE IN DISCOVER
               </span>
               <input
                 type="checkbox"
                 checked={isDiscoverable}
                 onChange={(e) => setIsDiscoverable(e.target.checked)}
-                className="w-5 h-5 accent-[#FA664B]"
+                className="w-5 h-5 accent-[#353334]"
               />
             </label>
 
             {statusMsg && (
-              <p className="text-sm font-bold text-[#C4D0C5]">
+              <p className="text-sm font-bold uppercase tracking-wide text-white">
                 {statusMsg}
               </p>
             )}
 
-            <div className="pt-4 flex items-center justify-between gap-3 border-t border-white/12">
+            <div className="pt-4 flex items-center justify-between gap-3 border-t-2 border-[#353334]/20">
               <button
                 type="button"
                 onClick={() => void onSignOut()}
-                className="min-h-[44px] px-4 py-2 rounded-full text-xs font-bold text-white/70 hover:text-white inline-flex items-center gap-1.5"
+                className="stamp-box min-h-[44px] px-4 py-2 text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5"
               >
                 <LogOut className="w-3.5 h-3.5" />
-                Sign Out
+                SIGN OUT
               </button>
 
               <button
                 type="submit"
                 disabled={saving}
-                className="min-h-[46px] px-6 py-2 rounded-full bg-[#FA664B] text-[#141416] cartoon-btn text-sm font-bold hover:bg-[#FF7F68] disabled:opacity-45"
+                className="ink-btn min-h-[48px] px-6 py-2 rounded-[10px] font-poster text-base uppercase tracking-wider disabled:opacity-45"
               >
-                {saving ? 'Saving...' : 'Save Changes'}
+                {saving ? 'SAVING...' : 'SAVE CHANGES'}
               </button>
             </div>
           </form>

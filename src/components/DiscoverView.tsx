@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, Check, Copy, Flame, MessageCircleHeart, ShieldCheck } from 'lucide-react';
 import { PublicProfile, SparkItem, WingmanVouchItem } from '../types';
-import { DiscoverVoiceCartoon } from './PlayfulArtwork';
+import { PosterRoseArch, WhiteStarburst } from './PlayfulArtwork';
 import { VeiledPortrait } from './VeiledPortrait';
 import { VoiceVibePlayer } from './VoiceVibePlayer';
 
@@ -60,21 +60,25 @@ export function DiscoverView({
 
   if (!isSignedIn) {
     return (
-      <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 pb-28 md:pb-16 text-center">
-        <DiscoverVoiceCartoon className="w-44 h-36 mx-auto" />
-        <h1 className="mt-5 font-cartoon text-4xl sm:text-5xl font-bold text-white">
-          Listen first, then match
-        </h1>
-        <p className="mt-3 text-base sm:text-lg text-white/75 max-w-md mx-auto">
-          Sign in with Google to browse real LoveBirds members, hear voice intros, and start 5-minute blind dates.
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[calc(100vh-144px)] flex flex-col items-center justify-center py-12 pb-28 text-center">
+        <PosterRoseArch className="w-52 sm:w-64" />
+        <div className="mt-4 flex items-center justify-center gap-4 sm:gap-7">
+          <WhiteStarburst className="hidden sm:block w-14 h-14" />
+          <h1 className="font-poster text-5xl sm:text-7xl uppercase text-[#353334] leading-none">
+            DISCOVER
+          </h1>
+          <WhiteStarburst className="hidden sm:block w-14 h-14" />
+        </div>
+        <p className="mt-3 text-base sm:text-lg font-bold uppercase tracking-wide text-[#353334] max-w-md">
+          SIGN IN TO HEAR REAL VOICE INTROS &amp; START 5-MINUTE BLIND DATES.
         </p>
         <button
           type="button"
           onClick={onPromptSignIn}
-          className="mt-7 min-h-[50px] px-7 py-3 rounded-full bg-[#FA664B] text-[#141416] cartoon-btn text-base font-bold inline-flex items-center gap-2 hover:bg-[#FF7F68]"
+          className="mt-7 ink-btn min-h-[52px] px-8 py-3 rounded-[10px] font-poster text-lg uppercase tracking-wider inline-flex items-center gap-2"
         >
-          Sign In with Google
-          <ArrowRight className="w-4 h-4" />
+          SIGN IN WITH GOOGLE
+          <ArrowRight className="w-5 h-5" />
         </button>
       </section>
     );
@@ -82,21 +86,20 @@ export function DiscoverView({
 
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-28 md:pb-16">
-      {/* Open Cartoon Header (No Cards) */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-8 border-b border-white/12">
-        <div className="flex items-center gap-5">
-          <DiscoverVoiceCartoon className="w-24 h-20 sm:w-28 sm:h-24 shrink-0" />
-          <div>
-            <h1 className="font-cartoon text-4xl sm:text-5xl font-bold text-white leading-none">
-              Discover
+      {/* Poster Header + Crisp Stamp Filter Bar */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-7 border-b-2 border-[#353334]/20">
+        <div>
+          <div className="flex items-center gap-3">
+            <h1 className="font-poster text-5xl sm:text-6xl uppercase text-[#353334] leading-none">
+              DISCOVER
             </h1>
-            <p className="mt-2 text-base text-white/70">
-              Real LoveBirds members. Photos stay blurred until you chat.
-            </p>
+            <WhiteStarburst className="w-10 h-10 sm:w-12 sm:h-12 shrink-0" />
           </div>
+          <p className="mt-2 text-sm sm:text-base font-bold italic uppercase tracking-wide text-[#353334]/85">
+            REAL MEMBERS ONLY · PHOTOS UNBLUR AS YOU TALK
+          </p>
         </div>
 
-        {/* Clean Segmented Filter */}
         <div
           role="group"
           aria-label="Filter people"
@@ -113,10 +116,8 @@ export function DiscoverView({
               key={item.id}
               type="button"
               onClick={() => setFilter(item.id)}
-              className={`min-h-[40px] px-4 py-1.5 rounded-full text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${
-                filter === item.id
-                  ? 'bg-[#F9D45C] text-[#141416] cartoon-btn'
-                  : 'text-white/70 hover:text-white'
+              className={`min-h-[42px] px-4 py-1.5 rounded-[10px] text-xs sm:text-sm font-bold uppercase tracking-wider whitespace-nowrap shrink-0 ${
+                filter === item.id ? 'ink-btn' : 'stamp-box'
               }`}
             >
               {item.label}
@@ -126,51 +127,51 @@ export function DiscoverView({
       </div>
 
       {profiles.length === 0 ? (
-        <div className="py-14 text-center max-w-lg mx-auto">
-          <DiscoverVoiceCartoon className="w-40 h-32 mx-auto" />
-          <h2 className="mt-4 font-cartoon text-3xl sm:text-4xl font-bold text-[#F9D45C]">
-            You’re the first one here
+        <div className="py-12 text-center max-w-lg mx-auto flex flex-col items-center">
+          <PosterRoseArch className="w-52 sm:w-60" />
+          <h2 className="mt-5 font-poster text-4xl sm:text-5xl uppercase text-[#353334] leading-none">
+            YOU’RE FIRST HERE
           </h2>
-          <p className="mt-3 text-base text-white/75 leading-relaxed">
-            LoveBirds uses zero fake profiles. Share the app link with friends or another account so real members appear live.
+          <p className="mt-3 text-base font-bold uppercase tracking-wide text-[#353334]/85 leading-relaxed">
+            ZERO BOTS. INVITE A FRIEND SO REAL PROFILES APPEAR LIVE.
           </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={() => void handleCopyInvite()}
-              className="min-h-[48px] px-6 py-3 rounded-full bg-[#FA664B] text-[#141416] cartoon-btn text-sm font-bold inline-flex items-center gap-2 hover:bg-[#FF7F68]"
+              className="ink-btn min-h-[48px] px-6 py-2.5 rounded-[10px] font-poster text-base uppercase tracking-wider inline-flex items-center gap-2"
             >
               {copiedLink ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-              {copiedLink ? 'Link Copied' : 'Copy Invite Link'}
+              {copiedLink ? 'LINK COPIED' : 'COPY INVITE LINK'}
             </button>
             <button
               type="button"
               onClick={onOpenProfile}
-              className="min-h-[48px] px-6 py-3 rounded-full bg-[#B8E6FE] text-[#141416] cartoon-btn text-sm font-bold hover:bg-white"
+              className="white-btn min-h-[48px] px-6 py-2.5 rounded-[10px] font-poster text-base uppercase tracking-wider"
             >
-              Edit Profile
+              EDIT PROFILE
             </button>
           </div>
         </div>
       ) : filteredProfiles.length === 0 ? (
-        <div className="py-14 text-center max-w-md mx-auto">
-          <p className="font-cartoon text-3xl font-bold text-white">
-            No members match this filter
+        <div className="py-16 text-center max-w-md mx-auto">
+          <p className="font-poster text-3xl sm:text-4xl uppercase text-[#353334]">
+            NO MEMBERS MATCH
           </p>
-          <p className="mt-2 text-base text-white/70">
-            Switch back to Everyone to see all real members.
+          <p className="mt-2 text-sm font-bold italic uppercase text-[#353334]/80">
+            SWITCH BACK TO EVERYONE TO VIEW ALL REAL MEMBERS.
           </p>
           <button
             type="button"
             onClick={() => setFilter('all')}
-            className="mt-6 min-h-[46px] px-6 py-2.5 rounded-full bg-[#F9D45C] text-[#141416] cartoon-btn text-sm font-bold"
+            className="mt-6 ink-btn min-h-[46px] px-6 py-2.5 rounded-[10px] font-poster text-base uppercase tracking-wider"
           >
-            Show Everyone
+            SHOW EVERYONE
           </button>
         </div>
       ) : (
-        /* Open Cardless Editorial Rows Separated by Crisp Dividers */
-        <div className="divide-y divide-white/12">
+        /* Open Cardless Rows with Sky-Blue Arched Portraits */
+        <div className="divide-y-2 divide-[#353334]/20">
           {filteredProfiles.map((profile) => {
             const existingSpark = getSparkForProfile(profile.uid);
             const revealPreview =
@@ -186,42 +187,42 @@ export function DiscoverView({
             return (
               <article
                 key={profile.uid}
-                className="py-9 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+                className="py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
               >
                 <div className="lg:col-span-5">
                   <VeiledPortrait
                     photoUrl={profile.photoUrl}
                     name={profile.displayName}
                     revealLevel={revealPreview}
-                    aspectClassName="aspect-[4/3.6]"
+                    aspectClassName="aspect-[4/4.2]"
                     overlayCaption={`${profile.displayName.split(' ')[0]}, ${profile.age}`}
                     overlaySubtext={`${profile.profession} · ${profile.city}`}
                   />
                 </div>
 
                 <div className="lg:col-span-7 flex flex-col justify-between gap-4">
-                  <div className="flex items-center flex-wrap gap-x-2.5 gap-y-1 text-sm font-semibold text-[#C4D0C5]">
+                  <div className="flex items-center flex-wrap gap-x-3 gap-y-1 text-xs sm:text-sm font-bold uppercase tracking-wider text-white">
                     <span>{profile.city}</span>
                     <span aria-hidden="true">·</span>
                     <span>
-                      {profileVouches.length} friend vouch{profileVouches.length === 1 ? '' : 'es'}
+                      {profileVouches.length} VOUCH{profileVouches.length === 1 ? '' : 'ES'}
                     </span>
                   </div>
 
                   {profile.bio && (
-                    <p className="text-lg font-medium text-white leading-relaxed">
+                    <p className="font-poster text-2xl sm:text-3xl text-[#353334] leading-snug">
                       {profile.bio}
                     </p>
                   )}
 
                   {profile.interests.length > 0 && (
-                    <p className="text-sm font-semibold text-[#B8E6FE]">
+                    <p className="text-sm font-bold italic uppercase tracking-wider text-[#353334]/85">
                       {profile.interests.join(' · ')}
                     </p>
                   )}
 
                   {profile.voiceTranscript && (
-                    <div className="pt-2 border-t border-white/10">
+                    <div className="pt-2 border-t-2 border-[#353334]/15">
                       <VoiceVibePlayer
                         clipId={`discover_${profile.uid}`}
                         promptTitle={profile.voicePromptTitle || 'Voice intro'}
@@ -232,12 +233,12 @@ export function DiscoverView({
                   )}
 
                   {topVouch && (
-                    <div className="pt-3 border-t border-white/10">
-                      <p className="text-xs font-bold text-[#F9D45C] inline-flex items-center gap-1.5">
+                    <div className="pt-3 border-t-2 border-[#353334]/15">
+                      <p className="text-xs font-bold uppercase tracking-wider text-white inline-flex items-center gap-1.5">
                         <ShieldCheck className="w-4 h-4 shrink-0" />
-                        Friend vouch · {topVouch.endorsementTag}
+                        FRIEND VOUCH · {topVouch.endorsementTag}
                       </p>
-                      <p className="mt-1 text-sm text-white/85 leading-relaxed">
+                      <p className="mt-1 text-base italic font-medium text-[#353334] leading-relaxed">
                         “{topVouch.note}” — {topVouch.authorName}
                       </p>
                     </div>
@@ -255,10 +256,10 @@ export function DiscoverView({
                           setBusyUid(null);
                         }
                       }}
-                      className="min-h-[48px] px-6 py-2.5 rounded-full bg-[#FA664B] text-[#141416] cartoon-btn text-sm font-bold inline-flex items-center gap-2 hover:bg-[#FF7F68] whitespace-nowrap"
+                      className="ink-btn min-h-[48px] px-6 py-2.5 rounded-[10px] font-poster text-base uppercase tracking-wider inline-flex items-center gap-2 whitespace-nowrap"
                     >
                       <MessageCircleHeart className="w-4 h-4" />
-                      Start 5-Min Blind Date
+                      START 5-MIN DATE
                     </button>
 
                     <button
@@ -272,14 +273,14 @@ export function DiscoverView({
                           setBusyUid(null);
                         }
                       }}
-                      className={`min-h-[48px] px-5 py-2.5 rounded-full text-sm font-bold inline-flex items-center gap-2 whitespace-nowrap ${
+                      className={`min-h-[48px] px-5 py-2.5 rounded-[10px] font-poster text-base uppercase tracking-wider inline-flex items-center gap-2 whitespace-nowrap ${
                         existingSpark
-                          ? 'bg-[#222226] text-white/50 cursor-default'
-                          : 'bg-[#F9D45C] text-[#141416] cartoon-btn hover:bg-[#FFE07A]'
+                          ? 'stamp-box opacity-60 cursor-default'
+                          : 'white-btn'
                       }`}
                     >
-                      <Flame className="w-4 h-4" />
-                      {existingSpark ? '24h Spark Sent' : 'Send 24h Spark'}
+                      <Flame className="w-4 h-4 text-[#F67772]" />
+                      {existingSpark ? '24H SPARK SENT' : 'SEND 24H SPARK'}
                     </button>
                   </div>
                 </div>

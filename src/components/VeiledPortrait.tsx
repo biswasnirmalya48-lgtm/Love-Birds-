@@ -23,7 +23,8 @@ export function VeiledPortrait({
   const [failed, setFailed] = useState(false);
   const src = photoUrl && photoUrl.startsWith('https://') ? photoUrl : null;
   const clamped = Math.max(0, Math.min(100, Math.round(revealLevel)));
-  const blurPx = clamped >= 100 ? 0 : Math.max(0, Number(((100 - clamped) * 0.28).toFixed(1)));
+  const blurPx =
+    clamped >= 100 ? 0 : Math.max(0, Number(((100 - clamped) * 0.28).toFixed(1)));
   const scale = clamped >= 100 ? 1 : 1.08 - clamped * 0.0008;
 
   const initials = name
@@ -35,7 +36,7 @@ export function VeiledPortrait({
 
   return (
     <div
-      className={`relative overflow-hidden rounded-3xl bg-[#222226] border-2 border-white/15 ${aspectClassName}`}
+      className={`relative overflow-hidden poster-arch bg-[#79A9F6] ${aspectClassName}`}
     >
       {src && !failed ? (
         <img
@@ -51,39 +52,40 @@ export function VeiledPortrait({
         />
       ) : (
         <div
-          className="w-full h-full flex flex-col items-center justify-center bg-[#6D7BFF]"
+          className="w-full h-full flex flex-col items-center justify-center bg-[#79A9F6]"
           style={{ filter: `blur(${Math.round(blurPx * 0.25)}px)` }}
         >
-          <span className="font-cartoon text-6xl font-bold text-white">
+          <span className="font-poster text-7xl uppercase text-white tracking-wide">
             {initials || 'LB'}
           </span>
         </div>
       )}
 
+      {/* Clean Bottom Charcoal Scrim for Crisp Poster Typography */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-[#141416] via-[#141416]/65 to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-[#353334] via-[#353334]/75 to-transparent"
       />
 
       <div className="absolute inset-x-0 bottom-0 p-5 text-white">
         {showClarityMeter && (
           <div className="mb-3">
-            <div className="flex items-center justify-between text-xs mb-1.5">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+            <div className="flex items-center justify-between text-xs uppercase tracking-wider mb-1.5">
+              <span className="inline-flex items-center gap-1.5 font-bold text-white">
                 {clamped >= 100 ? (
-                  <Eye className="w-3.5 h-3.5 text-[#F9D45C]" />
+                  <Eye className="w-3.5 h-3.5 text-[#F67772]" />
                 ) : (
-                  <EyeOff className="w-3.5 h-3.5 text-[#B8E6FE]" />
+                  <EyeOff className="w-3.5 h-3.5 text-[#79A9F6]" />
                 )}
-                {clamped >= 100 ? 'Photo unlocked' : 'Photo clarity'}
+                {clamped >= 100 ? 'Unlocked' : 'Clarity'}
               </span>
-              <span className="tabular-timer font-bold text-[#F9D45C]">
+              <span className="tabular-timer font-bold text-white">
                 {clamped}%
               </span>
             </div>
-            <div className="h-2 w-full rounded-full bg-white/20 overflow-hidden">
+            <div className="h-2 w-full rounded-full bg-white/25 overflow-hidden">
               <div
-                className="h-full rounded-full bg-[#FA664B] reveal-veil-transition"
+                className="h-full rounded-full bg-white reveal-veil-transition"
                 style={{ width: `${clamped}%` }}
               />
             </div>
@@ -91,12 +93,12 @@ export function VeiledPortrait({
         )}
 
         {overlayCaption && (
-          <h3 className="font-cartoon text-2xl font-bold leading-tight text-white">
+          <h3 className="font-poster text-2xl sm:text-3xl uppercase leading-none text-white">
             {overlayCaption}
           </h3>
         )}
         {overlaySubtext && (
-          <p className="mt-0.5 text-sm text-white/80 font-medium">
+          <p className="mt-1 text-xs sm:text-sm italic font-medium text-white/85 uppercase tracking-wide">
             {overlaySubtext}
           </p>
         )}

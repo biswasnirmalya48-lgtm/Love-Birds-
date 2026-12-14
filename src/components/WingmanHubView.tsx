@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Check, Copy, ShieldCheck, Trash2, Users } from 'lucide-react';
+import { ArrowRight, Check, Copy, ShieldCheck, Trash2 } from 'lucide-react';
 import { PublicProfile, VALIDATION_LIMITS, WingmanVouchItem } from '../types';
-import { WingmanFriendsCartoon } from './PlayfulArtwork';
+import { WhiteStarburst } from './PlayfulArtwork';
 
 const ENDORSEMENT_OPTIONS = [
   'Always shows up',
@@ -131,64 +131,63 @@ export function WingmanHubView({
   };
 
   return (
-    <div className="pb-28 md:pb-16">
-      {/* Full-Bleed Butter-Yellow Friend Code Band (No Card Box) */}
-      <section className="w-full bg-[#F9D45C] text-[#141416] border-b-2 border-[#141416]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-          <div className="flex items-center gap-5">
-            <WingmanFriendsCartoon className="w-28 h-22 sm:w-36 sm:h-28 shrink-0" />
-            <div>
-              <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase text-[#141416]/75">
-                <Users className="w-4 h-4" />
-                Friend Wingman
-              </p>
-              <h1 className="mt-1 font-cartoon text-4xl sm:text-5xl font-bold leading-none text-[#141416]">
-                Real Friends Vouch for You
-              </h1>
-              <p className="mt-2 text-base font-medium text-[#141416]/80 max-w-lg">
-                Text your Friend Code to people who know you well. Their notes appear on your Discover profile.
-              </p>
-            </div>
+    <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-28 md:pb-16">
+      {/* Poster Top Band: WINGMAN + Crisp White Stamp Code */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b-2 border-[#353334]/20">
+        <div>
+          <div className="flex items-center gap-3">
+            <h1 className="font-poster text-5xl sm:text-6xl uppercase text-[#353334] leading-none">
+              WINGMAN
+            </h1>
+            <WhiteStarburst className="w-10 h-10 sm:w-12 sm:h-12 shrink-0" />
           </div>
+          <p className="mt-2 text-sm sm:text-base font-bold italic uppercase tracking-wide text-[#353334]/85">
+            SHARE YOUR CODE SO REAL FRIENDS CAN VOUCH FOR YOU
+          </p>
+        </div>
 
-          <div className="shrink-0">
-            {isSignedIn && myCode ? (
-              <div className="flex items-center gap-3">
-                <span className="tabular-timer text-3xl sm:text-4xl font-bold tracking-wider text-[#141416]">
+        <div className="shrink-0">
+          {isSignedIn && myCode ? (
+            <button
+              type="button"
+              onClick={() => void handleCopyCode()}
+              className="stamp-box px-6 py-3 text-left flex items-center gap-4"
+            >
+              <div>
+                <span className="block text-[11px] font-bold italic uppercase tracking-wider opacity-90">
+                  YOUR FRIEND CODE
+                </span>
+                <span className="block font-poster text-2xl sm:text-3xl tracking-wider tabular-timer leading-none mt-0.5">
                   {myCode}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => void handleCopyCode()}
-                  className="min-h-[46px] px-5 py-2.5 rounded-full bg-[#141416] text-white cartoon-btn-light-edge text-sm font-bold inline-flex items-center gap-2 whitespace-nowrap"
-                >
-                  {copied ? <Check className="w-4 h-4 text-[#F9D45C]" /> : <Copy className="w-4 h-4" />}
-                  {copied ? 'Copied' : 'Copy Code'}
-                </button>
               </div>
-            ) : (
-              <button
-                type="button"
-                onClick={onPromptSignIn}
-                className="min-h-[48px] px-6 py-3 rounded-full bg-[#141416] text-white cartoon-btn-light-edge text-sm font-bold inline-flex items-center gap-2 whitespace-nowrap"
-              >
-                Sign In to Get Your Code
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            )}
-          </div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider">
+                {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                {copied ? 'COPIED' : 'COPY'}
+              </span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onPromptSignIn}
+              className="ink-btn min-h-[50px] px-7 py-2.5 rounded-[10px] font-poster text-lg uppercase tracking-wider inline-flex items-center gap-2 whitespace-nowrap"
+            >
+              SIGN IN FOR YOUR CODE
+              <ArrowRight className="w-5 h-5" />
+            </button>
+          )}
         </div>
-      </section>
+      </div>
 
-      {/* Open 2-Column Split Directly on Dark Canvas (Zero Cards) */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-        {/* Left: Write a Friend Note Form */}
+      {/* Open 2-Column Poster Layout (Zero Cards) */}
+      <div className="pt-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        {/* Left: Write a Friend Note */}
         <div className="lg:col-span-6">
-          <h2 className="font-cartoon text-3xl font-bold text-white">
-            Write a Friend Note
+          <h2 className="font-poster text-3xl sm:text-4xl uppercase text-[#353334]">
+            WRITE A FRIEND NOTE
           </h2>
-          <p className="mt-1.5 text-sm text-white/70">
-            Enter your friend’s LoveBirds code to add a real vouch to their profile.
+          <p className="mt-1 text-sm font-bold italic uppercase tracking-wide text-[#353334]/80">
+            ENTER THEIR LOVEBIRDS CODE TO ADD A VERIFIED VOUCH.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-5">
@@ -196,7 +195,7 @@ export function WingmanHubView({
               <div>
                 <label
                   htmlFor="wingman-code"
-                  className="block text-xs font-bold uppercase text-white/70 mb-1.5"
+                  className="block text-xs font-bold uppercase tracking-wider text-[#353334] mb-1.5"
                 >
                   Friend’s code
                 </label>
@@ -206,17 +205,17 @@ export function WingmanHubView({
                   value={wingmanCode}
                   onChange={(e) => setWingmanCode(e.target.value.toUpperCase())}
                   maxLength={20}
-                  placeholder="Enter code"
-                  className="w-full min-h-[46px] px-4 py-2.5 rounded-full bg-[#222226] border-2 border-white/15 text-white text-sm font-bold tabular-timer placeholder:text-white/40 focus:outline-none focus:border-[#F9D45C]"
+                  placeholder="ENTER CODE"
+                  className="w-full min-h-[46px] px-4 py-2.5 rounded-[10px] bg-white border-2 border-[#353334] text-[#353334] text-sm font-bold tabular-timer placeholder:text-[#353334]/45 focus:outline-none focus:ring-2 focus:ring-white"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="wingman-rel"
-                  className="block text-xs font-bold uppercase text-white/70 mb-1.5"
+                  className="block text-xs font-bold uppercase tracking-wider text-[#353334] mb-1.5"
                 >
-                  How do you know them?
+                  How you know them
                 </label>
                 <input
                   id="wingman-rel"
@@ -225,14 +224,14 @@ export function WingmanHubView({
                   onChange={(e) => setRelationship(e.target.value)}
                   maxLength={VALIDATION_LIMITS.VOUCH_RELATIONSHIP_MAX}
                   placeholder="e.g. College roommate"
-                  className="w-full min-h-[46px] px-4 py-2.5 rounded-full bg-[#222226] border-2 border-white/15 text-white text-sm placeholder:text-white/40 focus:outline-none focus:border-[#F9D45C]"
+                  className="w-full min-h-[46px] px-4 py-2.5 rounded-[10px] bg-white border-2 border-[#353334] text-[#353334] text-sm font-medium placeholder:text-[#353334]/45 focus:outline-none focus:ring-2 focus:ring-white"
                 />
               </div>
             </div>
 
             <div>
-              <span className="block text-xs font-bold uppercase text-white/70 mb-2">
-                Pick what they’re best at
+              <span className="block text-xs font-bold uppercase tracking-wider text-[#353334] mb-2">
+                Best quality
               </span>
               <div className="flex flex-wrap gap-2">
                 {ENDORSEMENT_OPTIONS.map((tag) => (
@@ -240,10 +239,8 @@ export function WingmanHubView({
                     key={tag}
                     type="button"
                     onClick={() => setEndorsementTag(tag)}
-                    className={`min-h-[40px] px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-colors ${
-                      endorsementTag === tag
-                        ? 'bg-[#B8E6FE] text-[#141416] cartoon-btn'
-                        : 'bg-[#222226] text-white/80 hover:text-white'
+                    className={`min-h-[40px] px-4 py-1.5 rounded-[10px] text-xs font-bold uppercase tracking-wider ${
+                      endorsementTag === tag ? 'ink-btn' : 'stamp-box'
                     }`}
                   >
                     {tag}
@@ -256,11 +253,11 @@ export function WingmanHubView({
               <div className="flex items-center justify-between mb-1.5">
                 <label
                   htmlFor="wingman-note"
-                  className="block text-xs font-bold uppercase text-white/70"
+                  className="block text-xs font-bold uppercase tracking-wider text-[#353334]"
                 >
                   Short note
                 </label>
-                <span className="text-xs text-white/50 tabular-timer">
+                <span className="text-xs font-bold text-white tabular-timer">
                   {note.length}/{VALIDATION_LIMITS.VOUCH_NOTE_MAX}
                 </span>
               </div>
@@ -271,16 +268,12 @@ export function WingmanHubView({
                 onChange={(e) => setNote(e.target.value)}
                 maxLength={VALIDATION_LIMITS.VOUCH_NOTE_MAX}
                 placeholder="Share one real thing that makes them great to date..."
-                className="w-full px-4 py-3 rounded-2xl bg-[#222226] border-2 border-white/15 text-white text-sm placeholder:text-white/40 leading-relaxed focus:outline-none focus:border-[#F9D45C]"
+                className="w-full px-4 py-3 rounded-[10px] bg-white border-2 border-[#353334] text-[#353334] text-sm font-medium placeholder:text-[#353334]/45 leading-relaxed focus:outline-none focus:ring-2 focus:ring-white"
               />
             </div>
 
             {feedback && (
-              <p
-                className={`text-sm font-bold ${
-                  feedback.type === 'success' ? 'text-[#C4D0C5]' : 'text-[#FA664B]'
-                }`}
-              >
+              <p className="text-sm font-bold uppercase tracking-wide text-white">
                 {feedback.text}
               </p>
             )}
@@ -288,33 +281,33 @@ export function WingmanHubView({
             <button
               type="submit"
               disabled={submitting}
-              className="min-h-[48px] px-7 py-2.5 rounded-full bg-[#FA664B] text-[#141416] cartoon-btn text-sm font-bold hover:bg-[#FF7F68] disabled:opacity-45"
+              className="ink-btn min-h-[50px] px-7 py-2.5 rounded-[10px] font-poster text-lg uppercase tracking-wider disabled:opacity-45"
             >
               {submitting
-                ? 'Posting...'
+                ? 'POSTING...'
                 : isSignedIn
-                  ? 'Post Friend Note'
-                  : 'Sign In to Post Note'}
+                  ? 'POST FRIEND NOTE'
+                  : 'SIGN IN TO POST'}
             </button>
           </form>
         </div>
 
-        {/* Right: Open Notes Feed Separated by Hairline Dividers */}
-        <div className="lg:col-span-6 lg:pl-10 lg:border-l lg:border-white/12 space-y-10">
+        {/* Right: Open Hairline-Divided Friend Notes */}
+        <div className="lg:col-span-6 lg:pl-10 lg:border-l-2 lg:border-[#353334]/20 space-y-10">
           <div>
-            <h2 className="font-cartoon text-2xl font-bold text-[#F9D45C]">
-              Notes on your profile ({receivedVouches.length})
+            <h2 className="font-poster text-2xl sm:text-3xl uppercase text-[#353334]">
+              NOTES ON YOUR PROFILE ({receivedVouches.length})
             </h2>
             {receivedVouches.length === 0 ? (
-              <p className="mt-2 text-sm text-white/65">
-                No friend notes yet. Share your code above to receive your first one.
+              <p className="mt-2 text-sm font-bold italic uppercase tracking-wide text-[#353334]/75">
+                NO NOTES YET. COPY YOUR CODE ABOVE TO RECEIVE ONE.
               </p>
             ) : (
-              <div className="mt-4 divide-y divide-white/12">
+              <div className="mt-4 divide-y-2 divide-[#353334]/15">
                 {receivedVouches.map((vouch) => (
                   <div key={vouch.id} className="py-4">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-[#B8E6FE] inline-flex items-center gap-1.5">
+                      <span className="text-xs font-bold uppercase tracking-wider text-white inline-flex items-center gap-1.5">
                         <ShieldCheck className="w-4 h-4" />
                         {vouch.endorsementTag}
                       </span>
@@ -322,15 +315,15 @@ export function WingmanHubView({
                         type="button"
                         onClick={() => void onDeleteVouch(vouch.id)}
                         aria-label="Remove note"
-                        className="w-8 h-8 rounded-full text-white/55 flex items-center justify-center hover:text-[#FA664B]"
+                        className="w-8 h-8 rounded-[8px] text-[#353334] flex items-center justify-center hover:bg-[#353334] hover:text-white transition-colors"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
-                    <p className="mt-1.5 text-base text-white leading-relaxed">
+                    <p className="mt-1.5 text-base font-medium italic text-[#353334] leading-relaxed">
                       “{vouch.note}”
                     </p>
-                    <p className="mt-1 text-xs text-white/60">
+                    <p className="mt-1 text-xs font-bold uppercase tracking-wider text-[#353334]/75">
                       — {vouch.authorName} ({vouch.relationship})
                     </p>
                   </div>
@@ -339,16 +332,16 @@ export function WingmanHubView({
             )}
           </div>
 
-          <div className="pt-8 border-t border-white/12">
-            <h2 className="font-cartoon text-2xl font-bold text-white">
-              Recent friend notes
+          <div className="pt-8 border-t-2 border-[#353334]/20">
+            <h2 className="font-poster text-2xl sm:text-3xl uppercase text-[#353334]">
+              RECENT FRIEND NOTES
             </h2>
             {vouches.length === 0 ? (
-              <p className="mt-2 text-sm text-white/65">
-                No friend notes posted yet.
+              <p className="mt-2 text-sm font-bold italic uppercase tracking-wide text-[#353334]/75">
+                NO FRIEND NOTES POSTED YET.
               </p>
             ) : (
-              <div className="mt-4 divide-y divide-white/12">
+              <div className="mt-4 divide-y-2 divide-[#353334]/15">
                 {vouches.map((vouch) => {
                   const canDelete =
                     isSignedIn &&
@@ -357,7 +350,7 @@ export function WingmanHubView({
                   return (
                     <article key={vouch.id} className="py-4">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-[#F9D45C] inline-flex items-center gap-1.5">
+                        <span className="text-xs font-bold uppercase tracking-wider text-white inline-flex items-center gap-1.5">
                           <ShieldCheck className="w-4 h-4" />
                           {vouch.endorsementTag}
                         </span>
@@ -366,17 +359,17 @@ export function WingmanHubView({
                             type="button"
                             onClick={() => void onDeleteVouch(vouch.id)}
                             aria-label="Delete note"
-                            className="w-8 h-8 rounded-full text-white/55 flex items-center justify-center hover:text-[#FA664B]"
+                            className="w-8 h-8 rounded-[8px] text-[#353334] flex items-center justify-center hover:bg-[#353334] hover:text-white transition-colors"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
                         )}
                       </div>
-                      <p className="mt-1.5 text-base text-white/95 leading-relaxed">
+                      <p className="mt-1.5 text-base font-medium italic text-[#353334] leading-relaxed">
                         “{vouch.note}”
                       </p>
-                      <p className="mt-1 text-xs text-white/60">
-                        For {resolveTargetName(vouch.targetUserId, vouch.targetWingmanCode)} · By {vouch.authorName}
+                      <p className="mt-1 text-xs font-bold uppercase tracking-wider text-[#353334]/75">
+                        FOR {resolveTargetName(vouch.targetUserId, vouch.targetWingmanCode)} · BY {vouch.authorName}
                       </p>
                     </article>
                   );
@@ -385,7 +378,7 @@ export function WingmanHubView({
             )}
           </div>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }

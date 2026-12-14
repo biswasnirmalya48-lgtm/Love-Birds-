@@ -20,7 +20,12 @@ import {
   VALIDATION_LIMITS,
   WingmanVouchItem,
 } from '../types';
-import { LoveBirdsHeroCartoon } from './PlayfulArtwork';
+import {
+  PosterRoseArch,
+  ReachingHandLeft,
+  ReachingHandRight,
+  WhiteStarburst,
+} from './PlayfulArtwork';
 import { VeiledPortrait } from './VeiledPortrait';
 import { VoiceVibePlayer } from './VoiceVibePlayer';
 
@@ -185,40 +190,102 @@ export function BlindDateStudio({
   };
 
   // =========================================================================
-  // 1. SIGNED-OUT: ONE CLEAN, CLASSY SECTION (ZERO BOTTOM CLUTTER)
+  // 1. SIGNED-OUT: EXACT 4K ROMANIZTER POSTER COMPOSITION (ONE SINGLE SECTION)
   // =========================================================================
   if (!isSignedIn) {
     return (
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[calc(100vh-144px)] flex items-center py-12 pb-28 md:py-16">
-        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-7">
-            <p className="text-sm font-semibold text-[#C4D0C5]">
-              Real people · Conversation before photos
-            </p>
-            <h1 className="mt-3 font-cartoon text-5xl sm:text-6xl font-bold leading-[1.04] text-white">
-              5-Minute Blind Dates
-            </h1>
-            <p className="mt-4 text-lg text-white/75 leading-relaxed max-w-lg">
-              Photos start blurred. Chat for five minutes, answer a quick question together, and unlock each other’s photo when the vibe is right.
-            </p>
-
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <button
-                type="button"
-                onClick={onPromptSignIn}
-                className="min-h-[52px] px-8 py-3 rounded-full bg-[#FA664B] text-[#141416] cartoon-btn text-base font-bold inline-flex items-center gap-2 hover:bg-[#FF7F68] whitespace-nowrap"
-              >
-                Sign In with Google
-                <ArrowRight className="w-4 h-4" />
-              </button>
-              <span className="text-sm text-white/55">
-                Zero bots · Live accounts only
+      <section className="relative w-full min-h-[calc(100vh-128px)] flex flex-col justify-center py-8 sm:py-10 pb-24 md:pb-12 overflow-hidden">
+        {/* Top Interactive White Stamps + Center Arch + Reaching Hands */}
+        <div className="relative w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-start justify-between gap-4 mb-5 lg:mb-0">
+            <button
+              type="button"
+              onClick={onPromptSignIn}
+              className="stamp-box px-4 py-2.5 sm:px-6 sm:py-3.5 text-center leading-tight lg:absolute lg:left-8 lg:top-2 z-10"
+            >
+              <span className="block font-poster text-sm sm:text-lg uppercase tracking-wide">
+                5-MINUTE
+                <br />
+                BLIND DATES
               </span>
-            </div>
+              <span className="mt-1 block text-[10px] sm:text-xs font-bold italic uppercase tracking-wider opacity-95">
+                TAP TO SIGN IN
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onNavigateDiscover}
+              className="stamp-box px-4 py-2.5 sm:px-6 sm:py-3.5 text-center leading-tight lg:absolute lg:right-8 lg:top-2 z-10"
+            >
+              <span className="block font-poster text-sm sm:text-lg uppercase tracking-wide">
+                VOICE FIRST
+                <br />
+                &amp; VOUCHES
+              </span>
+              <span className="mt-1 block text-[10px] sm:text-xs font-bold italic uppercase tracking-wider opacity-95">
+                REAL PEOPLE ONLY
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {/* Edge-to-Edge Reaching Hands + Centerpiece Sky-Blue Rose Arch */}
+        <div className="relative w-full flex items-center justify-center my-1 sm:my-2">
+          <div className="hidden md:block absolute left-0 top-1/2 -translate-y-1/4 pointer-events-none">
+            <ReachingHandLeft className="w-40 lg:w-56 xl:w-64" />
           </div>
 
-          <div className="lg:col-span-5 flex justify-center lg:justify-end">
-            <LoveBirdsHeroCartoon className="w-72 h-56 sm:w-80 sm:h-64" />
+          <PosterRoseArch className="w-60 sm:w-72 lg:w-84 relative z-10" />
+
+          <div className="hidden md:block absolute right-0 top-1/2 -translate-y-1/4 pointer-events-none">
+            <ReachingHandRight className="w-40 lg:w-56 xl:w-64" />
+          </div>
+        </div>
+
+        {/* Giant Chunky Charcoal Poster Title + Flanking Starbursts & 05 / 00 */}
+        <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 text-center mt-2">
+          <h1 className="font-poster text-6xl sm:text-8xl lg:text-[6.75rem] uppercase tracking-[0.06em] text-[#353334] leading-[0.88]">
+            LOVEBIRDS
+          </h1>
+
+          <div className="mt-3 sm:mt-4 flex items-center justify-between gap-3 sm:gap-6">
+            {/* Left Starburst + 05 */}
+            <div className="hidden sm:flex items-center gap-4 lg:gap-7 shrink-0">
+              <WhiteStarburst className="w-20 h-20 lg:w-28 lg:h-28" />
+              <span className="font-poster text-2xl lg:text-4xl text-[#353334] tabular-timer">
+                05
+              </span>
+            </div>
+
+            {/* Center Minimal Big Poster Copy + Purposeful Sign-In CTA */}
+            <div className="flex-1 flex flex-col items-center">
+              <p className="font-poster text-xl sm:text-2xl lg:text-3xl uppercase tracking-wide text-[#353334] leading-tight">
+                TALK FIRST. PHOTOS UNBLUR AS YOU CHAT.
+              </p>
+              <p className="mt-1.5 text-sm sm:text-base font-bold uppercase tracking-widest text-[#353334]">
+                5-MIN ROOMS &nbsp;·&nbsp; <span className="italic">VOICE FIRST</span> &nbsp;·&nbsp; 24H SPARKS
+              </p>
+
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={onPromptSignIn}
+                  className="ink-btn min-h-[52px] px-8 py-3 rounded-[10px] font-poster text-lg sm:text-xl uppercase tracking-wider inline-flex items-center gap-2.5 whitespace-nowrap"
+                >
+                  SIGN IN WITH GOOGLE
+                  <ArrowRight className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Right 00 + Starburst */}
+            <div className="hidden sm:flex items-center gap-4 lg:gap-7 shrink-0">
+              <span className="font-poster text-2xl lg:text-4xl text-[#353334] tabular-timer">
+                00
+              </span>
+              <WhiteStarburst className="w-20 h-20 lg:w-28 lg:h-28" />
+            </div>
           </div>
         </div>
       </section>
@@ -226,174 +293,173 @@ export function BlindDateStudio({
   }
 
   // =========================================================================
-  // 2. SIGNED-IN LOBBY: ONE CLEAN, CLASSY SECTION (ZERO BOTTOM SETS)
+  // 2. SIGNED-IN LOBBY: EXACT 4K ROMANIZTER POSTER STAGE (ONE SINGLE SECTION)
   // =========================================================================
   if (!activeRoom || !partnerProfile) {
     const myCode = currentUserProfile?.wingmanCode || '';
 
     return (
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[calc(100vh-144px)] flex items-center py-10 pb-28 md:py-14">
-        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Left: Clean Headline + Primary Action + Direct Code Input */}
-          <div className="lg:col-span-7">
-            <p className="text-sm font-semibold text-[#F9D45C]">
-              5-Minute Blind Date
-            </p>
-            <h1 className="mt-2 font-cartoon text-4xl sm:text-5xl font-bold leading-[1.06] text-white">
-              Talk first. Watch the photo clear.
-            </h1>
-            <p className="mt-3 text-base text-white/70 max-w-lg leading-relaxed">
-              {discoverableProfiles.length > 0
-                ? 'Jump into a 5-minute blind date with a real member or enter a Friend Code below.'
-                : 'Share your invite link or enter a friend’s code below to start a live 5-minute room.'}
-            </p>
+      <section className="relative w-full min-h-[calc(100vh-128px)] flex flex-col justify-center py-8 sm:py-10 pb-28 md:pb-12 overflow-hidden">
+        {/* Top Interactive Stamps: Copy Own Code & Copy Invite Link */}
+        <div className="relative w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-start justify-between gap-4 mb-5 lg:mb-0">
+            <button
+              type="button"
+              onClick={() => void handleCopyMyCode()}
+              disabled={!myCode}
+              className="stamp-box px-4 py-2.5 sm:px-6 sm:py-3.5 text-center leading-tight lg:absolute lg:left-8 lg:top-2 z-10 disabled:opacity-50"
+            >
+              <span className="block font-poster text-sm sm:text-lg uppercase tracking-wide tabular-timer">
+                {myCode || 'YOUR CODE'}
+              </span>
+              <span className="mt-1 inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold italic uppercase tracking-wider">
+                {copiedCode ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                {copiedCode ? 'CODE COPIED' : 'TAP TO COPY CODE'}
+              </span>
+            </button>
 
-            {/* Primary Actions */}
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              {discoverableProfiles.length > 0 ? (
-                <>
+            <button
+              type="button"
+              onClick={() => void handleCopyAppLink()}
+              className="stamp-box px-4 py-2.5 sm:px-6 sm:py-3.5 text-center leading-tight lg:absolute lg:right-8 lg:top-2 z-10"
+            >
+              <span className="block font-poster text-sm sm:text-lg uppercase tracking-wide">
+                INVITE
+                <br />
+                A FRIEND
+              </span>
+              <span className="mt-1 inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold italic uppercase tracking-wider">
+                {copiedLink ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                {copiedLink ? 'LINK COPIED' : 'COPY APP LINK'}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {/* Center Sky-Blue Arch & Reaching Charcoal Hands */}
+        <div className="relative w-full flex items-center justify-center my-1">
+          <div className="hidden md:block absolute left-0 top-1/2 -translate-y-1/4 pointer-events-none">
+            <ReachingHandLeft className="w-36 lg:w-52 xl:w-60" />
+          </div>
+
+          <PosterRoseArch className="w-52 sm:w-64 lg:w-72 relative z-10" />
+
+          <div className="hidden md:block absolute right-0 top-1/2 -translate-y-1/4 pointer-events-none">
+            <ReachingHandRight className="w-36 lg:w-52 xl:w-60" />
+          </div>
+        </div>
+
+        {/* Giant Charcoal Display Title + Starbursts + Minimal Big Actions */}
+        <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 text-center mt-1">
+          <h1 className="font-poster text-5xl sm:text-7xl lg:text-[6rem] uppercase tracking-[0.06em] text-[#353334] leading-[0.9]">
+            BLIND DATE
+          </h1>
+
+          <div className="mt-3 sm:mt-4 flex items-center justify-between gap-4">
+            <div className="hidden sm:flex items-center gap-4 lg:gap-6 shrink-0">
+              <WhiteStarburst className="w-18 h-18 lg:w-24 lg:h-24" />
+              <span className="font-poster text-2xl lg:text-3xl text-[#353334] tabular-timer">
+                05
+              </span>
+            </div>
+
+            <div className="flex-1 flex flex-col items-center">
+              <p className="font-poster text-lg sm:text-2xl uppercase tracking-wide text-[#353334]">
+                {discoverableProfiles.length > 0
+                  ? 'START A 5-MINUTE ROOM OR JOIN BY CODE'
+                  : 'ENTER A FRIEND CODE TO START A LIVE ROOM'}
+              </p>
+
+              {/* Purposeful Action Buttons */}
+              {discoverableProfiles.length > 0 && (
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
                   <button
                     type="button"
                     disabled={Boolean(launchingUid)}
                     onClick={() => void handleQuickBlindMatch()}
-                    className="min-h-[50px] px-7 py-3 rounded-full bg-[#FA664B] text-[#141416] cartoon-btn text-base font-bold inline-flex items-center gap-2 hover:bg-[#FF7F68] whitespace-nowrap"
+                    className="ink-btn min-h-[50px] px-7 py-2.5 rounded-[10px] font-poster text-lg uppercase tracking-wider inline-flex items-center gap-2 whitespace-nowrap"
                   >
                     <Shuffle className="w-4 h-4" />
-                    {launchingUid ? 'Opening...' : 'Surprise Blind Match'}
+                    {launchingUid ? 'OPENING...' : 'SURPRISE MATCH'}
                   </button>
                   <button
                     type="button"
                     onClick={onNavigateDiscover}
-                    className="min-h-[50px] px-6 py-3 rounded-full bg-[#F9D45C] text-[#141416] cartoon-btn text-sm font-bold inline-flex items-center gap-2 hover:bg-[#FFE07A] whitespace-nowrap"
+                    className="white-btn min-h-[50px] px-6 py-2.5 rounded-[10px] font-poster text-lg uppercase tracking-wider inline-flex items-center gap-2 whitespace-nowrap"
                   >
-                    Open Discover
+                    DISCOVER ({discoverableProfiles.length})
                     <ArrowRight className="w-4 h-4" />
                   </button>
-                </>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => void handleCopyAppLink()}
-                    className="min-h-[50px] px-7 py-3 rounded-full bg-[#FA664B] text-[#141416] cartoon-btn text-base font-bold inline-flex items-center gap-2 hover:bg-[#FF7F68] whitespace-nowrap"
-                  >
-                    {copiedLink ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                    {copiedLink ? 'Invite Link Copied' : 'Copy Invite Link'}
-                  </button>
-                  {myCode && (
-                    <button
-                      type="button"
-                      onClick={() => void handleCopyMyCode()}
-                      className="min-h-[50px] px-6 py-3 rounded-full bg-[#F9D45C] text-[#141416] cartoon-btn text-sm font-bold inline-flex items-center gap-2 hover:bg-[#FFE07A] whitespace-nowrap"
-                    >
-                      {copiedCode ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                      <span className="tabular-timer">
-                        {copiedCode ? 'Copied' : myCode}
-                      </span>
-                    </button>
-                  )}
-                </>
+                </div>
               )}
-            </div>
 
-            {/* Direct Friend Code Form (Single Clean Inline Bar) */}
-            <form
-              onSubmit={handleStartByCode}
-              className="mt-7 pt-7 border-t border-white/12 flex flex-col sm:flex-row gap-3 max-w-md"
-            >
-              <input
-                id="direct-code"
-                type="text"
-                value={inviteCode}
-                onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
-                maxLength={20}
-                placeholder="Enter a member’s Friend Code"
-                aria-label="Member Friend Code"
-                className="flex-1 min-h-[46px] px-5 py-2.5 rounded-full bg-[#222226] border-2 border-white/15 text-white text-sm font-bold tabular-timer placeholder:text-white/40 focus:outline-none focus:border-[#F9D45C]"
-              />
-              <button
-                type="submit"
-                disabled={codeBusy || !inviteCode.trim()}
-                className="min-h-[46px] px-5 py-2.5 rounded-full bg-[#B8E6FE] text-[#141416] cartoon-btn text-sm font-bold hover:bg-white disabled:opacity-40 whitespace-nowrap shrink-0"
+              {/* Direct Friend Code Input Bar */}
+              <form
+                onSubmit={handleStartByCode}
+                className="mt-5 w-full max-w-md flex flex-col sm:flex-row gap-2.5"
               >
-                {codeBusy ? 'Opening...' : 'Join Room'}
-              </button>
-            </form>
+                <input
+                  id="direct-code"
+                  type="text"
+                  value={inviteCode}
+                  onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
+                  maxLength={20}
+                  placeholder="ENTER FRIEND CODE"
+                  aria-label="Member Friend Code"
+                  className="flex-1 min-h-[48px] px-4 py-2.5 rounded-[10px] bg-white border-2 border-[#353334] text-[#353334] text-sm font-bold uppercase tracking-wider tabular-timer placeholder:text-[#353334]/45 focus:outline-none focus:ring-2 focus:ring-white"
+                />
+                <button
+                  type="submit"
+                  disabled={codeBusy || !inviteCode.trim()}
+                  className="ink-btn min-h-[48px] px-6 py-2.5 rounded-[10px] font-poster text-base uppercase tracking-wider disabled:opacity-45 whitespace-nowrap shrink-0"
+                >
+                  {codeBusy ? 'JOINING...' : 'JOIN ROOM'}
+                </button>
+              </form>
 
-            {codeFeedback && (
-              <p className="mt-2.5 text-sm font-semibold text-[#F9D45C]">
-                {codeFeedback}
-              </p>
-            )}
-          </div>
-
-          {/* Right: Either Live Real Members Ready OR Clean Cartoon Illustration */}
-          <div className="lg:col-span-5 flex flex-col items-center lg:items-stretch">
-            {discoverableProfiles.length > 0 ? (
-              <div className="w-full lg:pl-10 lg:border-l lg:border-white/12">
-                <p className="text-xs font-bold uppercase tracking-wider text-white/50 mb-3">
-                  Ready for a blind date
+              {codeFeedback && (
+                <p className="mt-2.5 text-sm font-bold uppercase tracking-wide text-white">
+                  {codeFeedback}
                 </p>
-                <div className="divide-y divide-white/12">
+              )}
+
+              {/* Compact Inline Ready Members (Only Shown When Real Members Exist) */}
+              {discoverableProfiles.length > 0 && (
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
                   {discoverableProfiles.slice(0, 4).map((member) => {
                     const first = member.displayName.split(' ')[0];
                     return (
-                      <div
+                      <button
                         key={member.uid}
-                        className="py-4 flex items-center justify-between gap-3"
+                        type="button"
+                        disabled={launchingUid === member.uid}
+                        onClick={async () => {
+                          setLaunchingUid(member.uid);
+                          try {
+                            await onStartBlindDateWith(member);
+                          } finally {
+                            setLaunchingUid(null);
+                          }
+                        }}
+                        className="stamp-box min-h-[42px] px-4 py-1.5 text-xs sm:text-sm font-bold uppercase tracking-wider inline-flex items-center gap-2 whitespace-nowrap"
                       >
-                        <div className="flex items-center gap-3.5 min-w-0">
-                          <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-white/20 bg-[#6D7BFF] shrink-0 flex items-center justify-center">
-                            {member.photoUrl && member.photoUrl.startsWith('https://') ? (
-                              <img
-                                src={member.photoUrl}
-                                alt={first}
-                                referrerPolicy="no-referrer"
-                                style={{ filter: 'blur(6px)' }}
-                                className="w-full h-full object-cover scale-110"
-                              />
-                            ) : (
-                              <span className="font-cartoon text-lg font-bold text-white">
-                                {first[0].toUpperCase()}
-                              </span>
-                            )}
-                          </div>
-                          <div className="min-w-0">
-                            <p className="font-cartoon text-lg font-bold text-white truncate">
-                              {first}, {member.age}
-                            </p>
-                            <p className="text-xs text-white/60 truncate">
-                              {member.city}
-                            </p>
-                          </div>
-                        </div>
-
-                        <button
-                          type="button"
-                          disabled={launchingUid === member.uid}
-                          onClick={async () => {
-                            setLaunchingUid(member.uid);
-                            try {
-                              await onStartBlindDateWith(member);
-                            } finally {
-                              setLaunchingUid(null);
-                            }
-                          }}
-                          className="min-h-[40px] px-4 py-1.5 rounded-full bg-[#B8E6FE] text-[#141416] cartoon-btn text-xs font-bold inline-flex items-center gap-1.5 hover:bg-white whitespace-nowrap shrink-0"
-                        >
-                          <MessageCircleHeart className="w-3.5 h-3.5" />
-                          {launchingUid === member.uid ? '...' : 'Start'}
-                        </button>
-                      </div>
+                        <MessageCircleHeart className="w-4 h-4" />
+                        <span>
+                          {first}, {member.age}
+                        </span>
+                      </button>
                     );
                   })}
                 </div>
-              </div>
-            ) : (
-              <div className="flex justify-center lg:justify-end">
-                <LoveBirdsHeroCartoon className="w-72 h-56 sm:w-80 sm:h-64" />
-              </div>
-            )}
+              )}
+            </div>
+
+            <div className="hidden sm:flex items-center gap-4 lg:gap-6 shrink-0">
+              <span className="font-poster text-2xl lg:text-3xl text-[#353334] tabular-timer">
+                00
+              </span>
+              <WhiteStarburst className="w-18 h-18 lg:w-24 lg:h-24" />
+            </div>
           </div>
         </div>
       </section>
@@ -401,7 +467,7 @@ export function BlindDateStudio({
   }
 
   // =========================================================================
-  // 3. ACTIVE LIVE ROOM: ONE SINGLE CLASSY SPLIT SECTION
+  // 3. ACTIVE LIVE ROOM: ONE SINGLE POSTER-STYLED SPLIT STAGE
   // =========================================================================
   const isRevealReady =
     activeRoom.status === 'reveal_ready' ||
@@ -440,25 +506,21 @@ export function BlindDateStudio({
 
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28 md:pb-12">
-      {/* Compact Single Top Header Line */}
-      <div className="pb-5 border-b border-white/12 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-5">
-          <h1 className="font-cartoon text-3xl font-bold text-white leading-none">
+      {/* Compact Live Poster Top Strip */}
+      <div className="pb-5 border-b-2 border-[#353334]/20 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-baseline gap-5 flex-wrap">
+          <h1 className="font-poster text-4xl sm:text-5xl uppercase text-[#353334] leading-none">
             {firstName}, {partnerProfile.age}
           </h1>
-          <span
-            className={`tabular-timer text-xl font-bold ${
-              isKept ? 'text-[#C4D0C5]' : secondsLeft <= 60 ? 'text-[#FA664B]' : 'text-[#F9D45C]'
-            }`}
-          >
-            {isKept ? 'Unlocked' : formattedClock}
+          <span className="tabular-timer text-2xl sm:text-3xl font-bold text-white leading-none">
+            {isKept ? 'UNLOCKED' : formattedClock}
           </span>
-          <span className="tabular-timer text-sm font-bold text-[#B8E6FE]">
-            {effectiveClarity}% clear
+          <span className="tabular-timer text-sm font-bold uppercase tracking-wider text-[#353334]">
+            {effectiveClarity}% CLEAR
           </span>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 flex-wrap">
           {rooms.length > 1 && (
             <div className="flex items-center gap-1.5 overflow-x-auto">
               {rooms.slice(0, 4).map((room) => {
@@ -468,10 +530,8 @@ export function BlindDateStudio({
                     key={room.id}
                     type="button"
                     onClick={() => onSelectRoom(room.id)}
-                    className={`min-h-[38px] px-3.5 py-1 rounded-full text-xs font-bold whitespace-nowrap ${
-                      selected
-                        ? 'bg-[#B8E6FE] text-[#141416] cartoon-btn'
-                        : 'bg-[#222226] text-white/70 hover:text-white'
+                    className={`min-h-[38px] px-3.5 py-1 rounded-[10px] text-xs font-bold uppercase tracking-wider whitespace-nowrap ${
+                      selected ? 'ink-btn' : 'stamp-box'
                     }`}
                   >
                     {room.partnerName.split(' ')[0]}
@@ -485,27 +545,25 @@ export function BlindDateStudio({
             <button
               type="button"
               onClick={() => setDilemmaOpen((prev) => !prev)}
-              className={`min-h-[42px] px-4 py-2 rounded-full text-sm font-bold cartoon-btn whitespace-nowrap shrink-0 ${
-                dilemmaOpen
-                  ? 'bg-white text-[#141416]'
-                  : 'bg-[#F9D45C] text-[#141416] hover:bg-[#FFE07A]'
+              className={`min-h-[42px] px-5 py-2 rounded-[10px] font-poster text-sm sm:text-base uppercase tracking-wider whitespace-nowrap shrink-0 ${
+                dilemmaOpen ? 'ink-btn' : 'white-btn'
               }`}
             >
-              {dilemmaOpen ? 'Close Game' : 'Play Game +20%'}
+              {dilemmaOpen ? 'CLOSE GAME' : 'PLAY GAME +20%'}
             </button>
           )}
         </div>
       </div>
 
-      {/* Single Open 2-Column Stage */}
+      {/* Open 2-Column Poster Stage */}
       <div className="pt-7 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        {/* Left: Portrait + Optional Voice & Vouch (Clean, No Extra Sets) */}
+        {/* Left: Sky-Blue Arched Portrait + Optional Voice & Vouch */}
         <div className="lg:col-span-4 space-y-5">
           <VeiledPortrait
             photoUrl={partnerProfile.photoUrl}
             name={partnerProfile.displayName}
             revealLevel={effectiveClarity}
-            aspectClassName="aspect-[4/4.2]"
+            aspectClassName="aspect-[4/4.3]"
             overlayCaption={
               effectiveClarity >= 60
                 ? `${partnerProfile.displayName}, ${partnerProfile.age}`
@@ -524,12 +582,12 @@ export function BlindDateStudio({
           )}
 
           {partnerVouches[0] && (
-            <div className="pt-3 border-t border-white/12">
-              <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F9D45C]">
-                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+            <div className="pt-3 border-t-2 border-[#353334]/20">
+              <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white">
+                <ShieldCheck className="w-4 h-4 shrink-0" />
                 {partnerVouches[0].endorsementTag}
               </p>
-              <p className="mt-1 text-sm text-white/85 leading-relaxed">
+              <p className="mt-1 text-sm italic font-medium text-[#353334] leading-relaxed">
                 “{partnerVouches[0].note}” — {partnerVouches[0].authorName}
               </p>
             </div>
@@ -537,15 +595,15 @@ export function BlindDateStudio({
         </div>
 
         {/* Right: Clean Open Chat + Inline Game / Unlock */}
-        <div className="lg:col-span-8 lg:pl-10 lg:border-l lg:border-white/12 flex flex-col min-h-[540px]">
+        <div className="lg:col-span-8 lg:pl-10 lg:border-l-2 lg:border-[#353334]/20 flex flex-col min-h-[520px]">
           {dilemmaOpen && !isClosedPassed && (
-            <div className="mb-5 p-5 rounded-2xl bg-[#F9D45C] text-[#141416] border-2 border-[#141416]">
+            <div className="mb-5 p-5 rounded-[14px] bg-[#353334] text-white border-2 border-white">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-bold uppercase text-[#141416]/70">
-                    {nextDilemma.category} · +20% clarity
+                  <p className="text-xs font-bold uppercase tracking-widest text-[#F67772]">
+                    {nextDilemma.category} · +20% CLARITY
                   </p>
-                  <h2 className="mt-1 font-cartoon text-2xl font-bold text-[#141416]">
+                  <h2 className="mt-1 font-poster text-2xl sm:text-3xl uppercase text-white leading-tight">
                     {nextDilemma.prompt}
                   </h2>
                 </div>
@@ -553,7 +611,7 @@ export function BlindDateStudio({
                   type="button"
                   onClick={() => setDilemmaOpen(false)}
                   aria-label="Close game"
-                  className="w-9 h-9 rounded-full bg-[#141416] text-white flex items-center justify-center shrink-0"
+                  className="w-9 h-9 rounded-[10px] border-2 border-white text-white hover:bg-white hover:text-[#353334] flex items-center justify-center shrink-0 transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -563,17 +621,21 @@ export function BlindDateStudio({
                 <button
                   type="button"
                   onClick={() => void handlePickDilemmaOption('A')}
-                  className="text-left min-h-[58px] p-3.5 rounded-2xl bg-white text-[#141416] cartoon-btn hover:bg-[#B8E6FE]"
+                  className="text-left min-h-[60px] p-4 rounded-[10px] bg-white text-[#353334] hover:bg-[#79A9F6] hover:text-white transition-colors"
                 >
-                  <span className="text-xs font-bold uppercase text-[#FA664B]">Choice A</span>
+                  <span className="text-xs font-bold uppercase tracking-wider opacity-75">
+                    CHOICE A
+                  </span>
                   <p className="mt-0.5 text-sm font-bold">{nextDilemma.optionA}</p>
                 </button>
                 <button
                   type="button"
                   onClick={() => void handlePickDilemmaOption('B')}
-                  className="text-left min-h-[58px] p-3.5 rounded-2xl bg-white text-[#141416] cartoon-btn hover:bg-[#B8E6FE]"
+                  className="text-left min-h-[60px] p-4 rounded-[10px] bg-white text-[#353334] hover:bg-[#79A9F6] hover:text-white transition-colors"
                 >
-                  <span className="text-xs font-bold uppercase text-[#6D7BFF]">Choice B</span>
+                  <span className="text-xs font-bold uppercase tracking-wider opacity-75">
+                    CHOICE B
+                  </span>
                   <p className="mt-0.5 text-sm font-bold">{nextDilemma.optionB}</p>
                 </button>
               </div>
@@ -581,36 +643,36 @@ export function BlindDateStudio({
           )}
 
           {isRevealReady && !isKept && !isClosedPassed && (
-            <div className="mb-5 p-4 rounded-2xl bg-[#FA664B] text-[#141416] border-2 border-[#141416] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <p className="font-cartoon text-xl font-bold inline-flex items-center gap-2">
-                <Sparkles className="w-4 h-4" />
-                Unlock {firstName}’s full photo?
+            <div className="mb-5 p-4 rounded-[14px] bg-[#353334] text-white border-2 border-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <p className="font-poster text-xl sm:text-2xl uppercase inline-flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-[#F67772]" />
+                UNLOCK {firstName}’S PHOTO?
               </p>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-2.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => void onPassGracefully()}
-                  className="min-h-[40px] px-4 py-1.5 rounded-full bg-white text-[#141416] cartoon-btn text-xs font-bold whitespace-nowrap"
+                  className="stamp-box min-h-[42px] px-4 py-1.5 text-xs font-bold uppercase tracking-wider whitespace-nowrap"
                 >
-                  Pass Kindly
+                  PASS
                 </button>
                 <button
                   type="button"
                   onClick={() => void onKeepSpark()}
-                  className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-1.5 rounded-full bg-[#F9D45C] text-[#141416] cartoon-btn text-xs font-bold whitespace-nowrap"
+                  className="white-btn inline-flex items-center gap-1.5 min-h-[42px] px-5 py-1.5 rounded-[10px] text-xs font-bold uppercase tracking-wider whitespace-nowrap"
                 >
-                  <Heart className="w-3.5 h-3.5" />
-                  Keep & Unlock
+                  <Heart className="w-4 h-4 text-[#F67772]" />
+                  KEEP &amp; UNLOCK
                 </button>
               </div>
             </div>
           )}
 
-          {/* Chat Messages */}
-          <div className="flex-1 overflow-y-auto pb-5 space-y-4 max-h-[440px]">
+          {/* Open Messages Stream */}
+          <div className="flex-1 overflow-y-auto pb-5 space-y-4 max-h-[430px]">
             {messages.length === 0 ? (
-              <p className="py-12 text-center text-base text-white/55">
-                Say hi to {firstName} to start clearing the photo.
+              <p className="py-12 text-center font-poster text-xl uppercase text-[#353334]/75">
+                SAY HI TO {firstName} TO START CLEARING THE PHOTO.
               </p>
             ) : (
               messages.map((msg) => {
@@ -618,7 +680,7 @@ export function BlindDateStudio({
                   return (
                     <p
                       key={msg.id}
-                      className="text-center py-1.5 text-xs font-bold text-[#F9D45C]"
+                      className="text-center py-1.5 text-xs font-bold uppercase tracking-wider text-white"
                     >
                       {msg.text}
                     </p>
@@ -632,14 +694,14 @@ export function BlindDateStudio({
                     key={msg.id}
                     className={`flex flex-col ${isOwn ? 'items-end' : 'items-start'}`}
                   >
-                    <span className="text-[11px] font-semibold text-white/45 mb-1 px-1">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#353334]/70 mb-1 px-1">
                       {isOwn ? 'You' : msg.senderName}
                     </span>
                     <div
-                      className={`max-w-[82%] rounded-2xl px-4 py-3 text-base font-medium leading-relaxed ${
+                      className={`max-w-[82%] rounded-[14px] px-4 py-3 text-base font-medium leading-relaxed ${
                         isOwn
-                          ? 'bg-[#B8E6FE] text-[#141416] border-2 border-[#141416] rounded-br-xs'
-                          : 'bg-[#242429] text-white rounded-bl-xs'
+                          ? 'bg-white text-[#353334] rounded-br-xs'
+                          : 'bg-[#353334] text-white rounded-bl-xs'
                       }`}
                     >
                       {msg.text}
@@ -651,9 +713,9 @@ export function BlindDateStudio({
             <div ref={chatEndRef} />
           </div>
 
-          {/* Simple Bottom Composer */}
+          {/* Crisp Minimal Composer */}
           {!isClosedPassed ? (
-            <div className="pt-4 border-t border-white/12">
+            <div className="pt-4 border-t-2 border-[#353334]/20">
               {messages.length <= 2 && (
                 <div className="flex items-center gap-2 overflow-x-auto pb-3">
                   {CONVERSATION_PROMPTS.map((hook) => (
@@ -661,7 +723,7 @@ export function BlindDateStudio({
                       key={hook}
                       type="button"
                       onClick={() => setDraft(hook)}
-                      className="min-h-[34px] text-xs font-bold text-[#141416] bg-[#C4D0C5] rounded-full px-3.5 py-1 hover:bg-white transition-colors whitespace-nowrap shrink-0"
+                      className="stamp-box min-h-[34px] text-xs font-bold uppercase tracking-wide px-3.5 py-1 whitespace-nowrap shrink-0"
                     >
                       {hook}
                     </button>
@@ -676,28 +738,30 @@ export function BlindDateStudio({
                   onChange={(e) => setDraft(e.target.value)}
                   maxLength={VALIDATION_LIMITS.MESSAGE_MAX}
                   placeholder={`Message ${firstName}...`}
-                  className="flex-1 min-h-[46px] px-5 py-2.5 rounded-full bg-[#222226] border-2 border-white/15 text-base text-white placeholder:text-white/45 focus:outline-none focus:border-[#F9D45C]"
+                  className="flex-1 min-h-[48px] px-4 py-2.5 rounded-[10px] bg-white border-2 border-[#353334] text-base font-medium text-[#353334] placeholder:text-[#353334]/45 focus:outline-none focus:ring-2 focus:ring-white"
                 />
 
                 <button
                   type="submit"
                   disabled={!draft.trim() || sending}
                   aria-label="Send message"
-                  className="w-11 h-11 rounded-full bg-[#FA664B] text-[#141416] cartoon-btn flex items-center justify-center hover:bg-[#FF7F68] disabled:opacity-40 shrink-0"
+                  className="ink-btn w-12 h-12 rounded-[10px] flex items-center justify-center disabled:opacity-40 shrink-0"
                 >
-                  <Send className="w-4 h-4" />
+                  <Send className="w-5 h-5" />
                 </button>
               </form>
             </div>
           ) : (
-            <div className="pt-4 border-t border-white/12 flex items-center justify-between gap-4">
-              <p className="text-sm text-white/70">Chat closed kindly.</p>
+            <div className="pt-4 border-t-2 border-[#353334]/20 flex items-center justify-between gap-4">
+              <p className="text-sm font-bold uppercase tracking-wider text-[#353334]">
+                CHAT CLOSED KINDLY.
+              </p>
               <button
                 type="button"
                 onClick={onNavigateDiscover}
-                className="min-h-[42px] px-5 py-2 rounded-full bg-[#F9D45C] text-[#141416] cartoon-btn text-sm font-bold whitespace-nowrap"
+                className="ink-btn min-h-[44px] px-5 py-2 rounded-[10px] font-poster text-base uppercase tracking-wider whitespace-nowrap"
               >
-                Open Discover
+                OPEN DISCOVER
               </button>
             </div>
           )}

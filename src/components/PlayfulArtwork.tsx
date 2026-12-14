@@ -1,214 +1,297 @@
 /**
- * Clean bold-ink & flat-color cartoon editorial illustrations and open cardless 5-minute clock dial.
+ * 4K Vector Poster Artwork crafted to match the exact Romanizter risograph aesthetic:
+ * - Sky-blue arch (#79A9F6) with sunlit sculpted coral-white rose on charcoal stem
+ * - Charcoal-ink (#353334) Michelangelo-style reaching hands emerging from both edges
+ * - Razor-sharp 10-point pure white starbursts (#FFFFFF)
  */
 
-export function LoveBirdsHeroCartoon({ className = 'w-52 h-44' }: { className?: string }) {
+export function WhiteStarburst({ className = 'w-20 h-20' }: { className?: string }) {
+  // Exact 10-point sharp geometric starburst like the Romanizter poster
+  const points: string[] = [];
+  const spikes = 10;
+  const cx = 60;
+  const cy = 60;
+  const outerR = 56;
+  const innerR = 23;
+
+  for (let i = 0; i < spikes * 2; i++) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    // Rotate slightly so spikes look crisp and balanced
+    const angle = (Math.PI / spikes) * i - Math.PI / 2;
+    const x = cx + Math.cos(angle) * r;
+    const y = cy + Math.sin(angle) * r;
+    points.push(`${x.toFixed(2)},${y.toFixed(2)}`);
+  }
+
   return (
-    <svg viewBox="0 0 240 190" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-hidden="true">
-      {/* Sage backdrop circle */}
-      <circle cx="120" cy="100" r="74" fill="#C4D0C5" stroke="#141416" strokeWidth="3.5" />
-      {/* Floating coral speech heart */}
-      <path
-        d="M120 46C114 33 94 35 94 50C94 63 120 79 120 79C120 79 146 63 146 50C146 35 126 33 120 46Z"
-        fill="#FA664B"
-        stroke="#141416"
-        strokeWidth="3.5"
-        strokeLinejoin="round"
-      />
-      {/* Left butter-yellow bird */}
-      <ellipse cx="80" cy="118" rx="33" ry="28" fill="#F9D45C" stroke="#141416" strokeWidth="3.5" />
-      <path d="M55 108C43 98 38 112 48 122" fill="#F9D45C" stroke="#141416" strokeWidth="3.5" strokeLinecap="round" />
-      <circle cx="90" cy="110" r="4.5" fill="#141416" />
-      <circle cx="91.5" cy="108.5" r="1.5" fill="#FFFFFF" />
-      <circle cx="80" cy="118" r="4" fill="#FA664B" fillOpacity="0.45" />
-      <path d="M107 115L120 109L109 124Z" fill="#FA664B" stroke="#141416" strokeWidth="3" strokeLinejoin="round" />
-      {/* Right ice-blue bird */}
-      <ellipse cx="160" cy="118" rx="33" ry="28" fill="#B8E6FE" stroke="#141416" strokeWidth="3.5" />
-      <path d="M185 108C197 98 202 112 192 122" fill="#B8E6FE" stroke="#141416" strokeWidth="3.5" strokeLinecap="round" />
-      <circle cx="150" cy="110" r="4.5" fill="#141416" />
-      <circle cx="148.5" cy="108.5" r="1.5" fill="#FFFFFF" />
-      <circle cx="160" cy="118" r="4" fill="#FA664B" fillOpacity="0.4" />
-      <path d="M133 115L120 109L131 124Z" fill="#F9D45C" stroke="#141416" strokeWidth="3" strokeLinejoin="round" />
-      {/* Sparkle rays above heart */}
-      <path d="M120 16V26" stroke="#F9D45C" strokeWidth="3.5" strokeLinecap="round" />
-      <path d="M96 22L102 30" stroke="#B8E6FE" strokeWidth="3.5" strokeLinecap="round" />
-      <path d="M144 22L138 30" stroke="#B8E6FE" strokeWidth="3.5" strokeLinecap="round" />
-      {/* Branch perch */}
-      <path d="M36 154H204" stroke="#141416" strokeWidth="4" strokeLinecap="round" />
-      <path d="M74 146V154M86 146V154M154 146V154M166 146V154" stroke="#141416" strokeWidth="3.5" strokeLinecap="round" />
+    <svg
+      viewBox="0 0 120 120"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      <polygon points={points.join(' ')} fill="#FFFFFF" />
     </svg>
   );
 }
 
-export function DiscoverVoiceCartoon({ className = 'w-36 h-32' }: { className?: string }) {
+export function PosterRoseArch({ className = 'w-64 sm:w-80' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 180 150" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-hidden="true">
-      {/* Periwinkle halo */}
-      <circle cx="90" cy="78" r="56" fill="#6D7BFF" stroke="#141416" strokeWidth="3.5" />
-      {/* Cartoon retro mic capsule */}
-      <rect x="66" y="34" width="48" height="66" rx="24" fill="#F9D45C" stroke="#141416" strokeWidth="3.5" />
-      {/* Mic grille lines */}
-      <path d="M74 52H106M74 62H106" stroke="#141416" strokeWidth="3" strokeLinecap="round" />
-      {/* Cute cartoon eyes + smile on mic */}
-      <circle cx="81" cy="76" r="3.5" fill="#141416" />
-      <circle cx="99" cy="76" r="3.5" fill="#141416" />
-      <path d="M84 85C87 89 93 89 96 85" stroke="#141416" strokeWidth="3" strokeLinecap="round" />
-      {/* Mic stand */}
-      <path d="M54 78C54 102 68 114 90 114C112 114 126 102 126 78" stroke="#141416" strokeWidth="3.5" strokeLinecap="round" />
-      <path d="M90 114V132M72 132H108" stroke="#141416" strokeWidth="3.5" strokeLinecap="round" />
-      {/* Floating soundwaves */}
-      <path d="M32 62C26 70 26 84 32 92" stroke="#B8E6FE" strokeWidth="3.5" strokeLinecap="round" />
-      <path d="M148 62C154 70 154 84 148 92" stroke="#FA664B" strokeWidth="3.5" strokeLinecap="round" />
-      <circle cx="146" cy="40" r="8" fill="#FA664B" stroke="#141416" strokeWidth="3" />
+    <svg
+      viewBox="0 0 360 320"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      <defs>
+        {/* Arch clip matching exact reference dome with softly rounded bottom corners */}
+        <clipPath id="posterArchClip">
+          <path d="M12 180 C12 72 86 8 180 8 C274 8 348 72 348 180 L348 286 C348 300 336 312 322 312 L38 312 C24 312 12 300 12 286 Z" />
+        </clipPath>
+
+        {/* Sunlit sky-blue risograph gradient */}
+        <radialGradient id="skyArchGrad" cx="46%" cy="32%" r="72%">
+          <stop offset="0%" stopColor="#94BCFA" />
+          <stop offset="55%" stopColor="#79A9F6" />
+          <stop offset="100%" stopColor="#6B9DF2" />
+        </radialGradient>
+
+        {/* Sculpted rose petal sunlit gradients */}
+        <linearGradient id="petalBright" x1="0%" y1="0%" x2="80%" y2="100%">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="35%" stopColor="#FFDAD5" />
+          <stop offset="100%" stopColor="#F67772" />
+        </linearGradient>
+
+        <linearGradient id="petalMain" x1="15%" y1="0%" x2="85%" y2="100%">
+          <stop offset="0%" stopColor="#FFA7A0" />
+          <stop offset="50%" stopColor="#F67772" />
+          <stop offset="100%" stopColor="#DF5E59" />
+        </linearGradient>
+
+        <linearGradient id="petalDeep" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#E46560" />
+          <stop offset="100%" stopColor="#C14B48" />
+        </linearGradient>
+
+        <linearGradient id="stemGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#B8564B" />
+          <stop offset="45%" stopColor="#4A4240" />
+          <stop offset="100%" stopColor="#2F2B2C" />
+        </linearGradient>
+      </defs>
+
+      <g clipPath="url(#posterArchClip)">
+        {/* Sky-blue backdrop */}
+        <rect x="0" y="0" width="360" height="320" fill="url(#skyArchGrad)" />
+
+        {/* Subtle 4K risograph print speckles in the sky */}
+        <g fill="#FFFFFF" opacity="0.28">
+          <circle cx="52" cy="112" r="1.4" />
+          <circle cx="88" cy="64" r="1.2" />
+          <circle cx="142" cy="36" r="1.5" />
+          <circle cx="240" cy="48" r="1.3" />
+          <circle cx="294" cy="96" r="1.6" />
+          <circle cx="316" cy="176" r="1.4" />
+          <circle cx="64" cy="238" r="1.5" />
+          <circle cx="110" cy="284" r="1.2" />
+          <circle cx="268" cy="252" r="1.4" />
+          <circle cx="304" cy="286" r="1.2" />
+          <circle cx="44" cy="178" r="1.1" />
+          <circle cx="212" cy="28" r="1.1" />
+          <circle cx="118" cy="102" r="1.0" />
+          <circle cx="284" cy="144" r="1.2" />
+          <circle cx="80" cy="272" r="1.1" />
+          <circle cx="238" cy="284" r="1.0" />
+        </g>
+
+        {/* Rose Stem */}
+        <path
+          d="M174 236 L176 316 L186 316 L186 236 Z"
+          fill="url(#stemGrad)"
+        />
+        {/* Stem highlight edge */}
+        <path
+          d="M175 244 L177 316"
+          stroke="#F69B94"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+
+        {/* Calyx & Sepals (Charcoal Espresso Ink) */}
+        <path
+          d="M161 200 C161 220 168 242 179 252 C192 242 199 220 201 200 Z"
+          fill="#353334"
+        />
+        {/* Sepal leaves pointing down & curling */}
+        <path
+          d="M164 205 C154 222 152 248 160 264 C162 248 167 234 174 226 Z"
+          fill="#2D2A2B"
+        />
+        <path
+          d="M198 205 C208 224 210 250 202 274 C199 254 195 236 188 225 Z"
+          fill="#353334"
+        />
+        <path
+          d="M172 246 L158 260 L162 263 L176 250 Z"
+          fill="#4A3E3C"
+        />
+
+        {/* Back Rose Petals (Luminous Sunlit Rim) */}
+        <path
+          d="M106 134 C104 108 134 86 164 80 C174 78 186 88 184 114 C180 142 146 154 106 134 Z"
+          fill="url(#petalMain)"
+        />
+        <path
+          d="M107 132 C106 112 132 90 162 82"
+          stroke="#FFFFFF"
+          strokeWidth="4"
+          strokeLinecap="round"
+        />
+
+        {/* Top-Right Bright Back Petal */}
+        <path
+          d="M168 84 C196 76 244 82 254 114 C260 132 238 156 206 154 C178 152 162 120 168 84 Z"
+          fill="url(#petalBright)"
+        />
+        <path
+          d="M176 85 C204 79 238 86 250 108"
+          stroke="#FFFFFF"
+          strokeWidth="4.5"
+          strokeLinecap="round"
+        />
+
+        {/* Far-Right Sculpted Outer Petal */}
+        <path
+          d="M242 114 C272 112 288 128 282 146 C276 164 252 184 224 186 C206 188 214 134 242 114 Z"
+          fill="url(#petalBright)"
+        />
+        <path
+          d="M258 118 C276 122 284 132 280 144"
+          stroke="#FFFFFF"
+          strokeWidth="4"
+          strokeLinecap="round"
+        />
+
+        {/* Inner Cupped Core Petals (Deep Coral + Cream Highlight) */}
+        <path
+          d="M126 124 C146 92 186 86 214 106 C230 118 224 150 198 160 C166 172 134 156 126 124 Z"
+          fill="url(#petalDeep)"
+        />
+        <path
+          d="M150 100 C174 84 214 94 232 118 C222 136 196 144 170 138 C148 134 142 114 150 100 Z"
+          fill="url(#petalBright)"
+        />
+
+        {/* Far-Left Curling Outer Petal */}
+        <path
+          d="M84 166 C82 150 102 144 132 154 C156 162 174 182 172 204 C138 208 90 194 84 166 Z"
+          fill="url(#petalMain)"
+        />
+        {/* Crisp White Sunlit Lip on Left Petal */}
+        <path
+          d="M86 164 C96 150 124 154 154 168"
+          stroke="#FFFFFF"
+          strokeWidth="5"
+          strokeLinecap="round"
+        />
+
+        {/* Front Center Broad Rose Petal (Iconic Sculpted Glow) */}
+        <path
+          d="M148 194 C154 164 186 138 228 132 C256 128 280 148 272 174 C264 198 226 218 186 218 C164 218 146 210 148 194 Z"
+          fill="url(#petalMain)"
+        />
+        {/* Crisp Backlit Edge on Front Petal */}
+        <path
+          d="M168 164 C188 142 222 130 252 136"
+          stroke="#FFFFFF"
+          strokeWidth="5.5"
+          strokeLinecap="round"
+        />
+
+        {/* Subtle Inner Petal Shadow Fold */}
+        <path
+          d="M152 198 C178 212 218 210 248 194"
+          stroke="#C84E4A"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          opacity="0.65"
+        />
+      </g>
     </svg>
   );
 }
 
-export function SparkClockCartoon({ className = 'w-36 h-32' }: { className?: string }) {
+export function ReachingHandLeft({ className = 'w-44 sm:w-56' }: { className?: string }) {
+  // Michelangelo-inspired charcoal ink hand emerging from the left edge
   return (
-    <svg viewBox="0 0 180 150" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-hidden="true">
-      <circle cx="90" cy="78" r="56" fill="#C4D0C5" stroke="#141416" strokeWidth="3.5" />
-      {/* Cheerful cartoon coral flame body */}
+    <svg
+      viewBox="0 0 240 120"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      {/* Solid Charcoal Ink Contour & Woodcut Shading */}
       <path
-        d="M90 22C106 42 128 58 128 84C128 106 111 124 90 124C69 124 52 106 52 84C52 64 68 50 74 36C79 44 84 44 90 22Z"
-        fill="#FA664B"
-        stroke="#141416"
-        strokeWidth="3.5"
-        strokeLinejoin="round"
+        d="M-6 46 C22 36 52 20 78 20 C96 20 112 24 134 34 C154 44 176 58 188 74 C194 82 190 92 182 91 C174 90 166 78 156 68 C166 82 174 96 170 104 C166 111 156 109 150 98 C144 86 136 74 128 68 C134 82 138 96 132 103 C126 108 118 104 114 94 C108 82 102 72 96 68 C98 80 100 92 94 96 C88 100 80 94 76 84 C68 68 58 64 42 74 C26 84 10 96 -6 104 Z"
+        fill="#353334"
       />
-      {/* Inner yellow core */}
+      {/* Coral-Rose Woodcut Light Cuts Inside the Hand */}
       <path
-        d="M90 66C98 76 108 86 108 98C108 110 100 118 90 118C80 118 72 110 72 98C72 86 82 76 90 66Z"
-        fill="#F9D45C"
-        stroke="#141416"
-        strokeWidth="3"
-        strokeLinejoin="round"
+        d="M2 54 C24 44 48 30 74 30 C86 30 92 38 82 46 C68 54 42 58 18 68 L2 68 Z"
+        fill="#F67772"
       />
-      {/* Playful sunglasses */}
-      <rect x="68" y="76" width="18" height="12" rx="4" fill="#141416" />
-      <rect x="94" y="76" width="18" height="12" rx="4" fill="#141416" />
-      <path d="M86 81H94" stroke="#141416" strokeWidth="3" />
-      <path d="M82 98C86 103 94 103 98 98" stroke="#141416" strokeWidth="3" strokeLinecap="round" />
-      {/* Little floating 24h mini clock */}
-      <circle cx="142" cy="48" r="16" fill="#FFFFFF" stroke="#141416" strokeWidth="3" />
-      <path d="M142 40V48L148 51" stroke="#FA664B" strokeWidth="3" strokeLinecap="round" />
+      <path
+        d="M86 32 C104 32 126 42 146 54 C158 62 172 74 178 82 C170 80 156 66 140 58 C120 48 98 44 86 42 Z"
+        fill="#F67772"
+      />
+      <path
+        d="M78 52 C92 50 112 60 126 76 C136 86 144 96 154 100 C142 96 130 82 118 72 C104 60 88 58 78 58 Z"
+        fill="#F67772"
+      />
+      <path
+        d="M66 64 C78 66 90 78 96 90 C88 86 78 76 66 70 Z"
+        fill="#F67772"
+      />
+      <path
+        d="M6 76 C22 68 38 62 52 60 C38 72 20 82 6 88 Z"
+        fill="#F67772"
+      />
     </svg>
   );
 }
 
-export function WingmanFriendsCartoon({ className = 'w-40 h-32' }: { className?: string }) {
+export function ReachingHandRight({ className = 'w-44 sm:w-56' }: { className?: string }) {
+  // Michelangelo-inspired pointing hand emerging from the right edge
   return (
-    <svg viewBox="0 0 200 150" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-hidden="true">
-      {/* Butter-yellow badge star in center */}
-      <circle cx="100" cy="44" r="24" fill="#F9D45C" stroke="#141416" strokeWidth="3.5" />
+    <svg
+      viewBox="0 0 240 120"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      {/* Solid Charcoal Ink Contour */}
       <path
-        d="M100 30L104 39L114 40L106.5 47L108.5 56L100 51L91.5 56L93.5 47L86 40L96 39L100 30Z"
-        fill="#FA664B"
-        stroke="#141416"
-        strokeWidth="2.5"
-        strokeLinejoin="round"
+        d="M246 26 C214 22 184 26 158 34 C138 40 116 44 92 44 C70 44 50 48 44 56 C40 62 46 68 58 68 C74 68 92 64 108 62 C98 70 86 78 82 88 C78 96 86 102 96 98 C108 94 118 82 128 74 C120 86 114 98 118 106 C122 112 132 110 140 100 C148 90 154 80 164 74 C184 64 214 64 246 62 Z"
+        fill="#353334"
       />
-      {/* Left cartoon friend */}
-      <circle cx="58" cy="96" r="28" fill="#B8E6FE" stroke="#141416" strokeWidth="3.5" />
-      <circle cx="51" cy="92" r="3.5" fill="#141416" />
-      <circle cx="67" cy="92" r="3.5" fill="#141416" />
-      <path d="M51 103C55 108 63 108 67 103" stroke="#141416" strokeWidth="3" strokeLinecap="round" />
-      {/* Right cartoon friend */}
-      <circle cx="142" cy="96" r="28" fill="#C4D0C5" stroke="#141416" strokeWidth="3.5" />
-      <circle cx="133" cy="92" r="3.5" fill="#141416" />
-      <circle cx="149" cy="92" r="3.5" fill="#141416" />
-      <path d="M133 103C137 108 145 108 149 103" stroke="#141416" strokeWidth="3" strokeLinecap="round" />
-      {/* High-five spark lines */}
-      <path d="M90 96H110" stroke="#F9D45C" strokeWidth="4" strokeLinecap="round" />
-      <path d="M100 84V108" stroke="#FA664B" strokeWidth="3.5" strokeLinecap="round" />
+      {/* Coral-Rose Woodcut Highlights */}
+      <path
+        d="M240 34 C210 32 182 36 158 44 C138 50 116 52 92 52 C74 52 60 54 54 58 C66 60 88 56 112 54 C140 50 176 46 212 44 L240 44 Z"
+        fill="#F67772"
+      />
+      <path
+        d="M150 56 C132 64 114 76 98 88 C94 92 92 92 96 92 C110 86 128 72 146 64 Z"
+        fill="#F67772"
+      />
+      <path
+        d="M168 62 C154 72 140 86 130 98 C128 102 130 102 136 96 C148 84 162 72 178 66 Z"
+        fill="#F67772"
+      />
+      <path
+        d="M192 52 C210 50 226 50 240 52 L240 58 C222 58 206 58 190 58 Z"
+        fill="#F67772"
+      />
     </svg>
-  );
-}
-
-export function AnalogTimerDial({
-  secondsLeft,
-  totalSeconds = 300,
-  statusLabel,
-}: {
-  secondsLeft: number;
-  totalSeconds?: number;
-  statusLabel: string;
-}) {
-  const clamped = Math.max(0, Math.min(totalSeconds, secondsLeft));
-  const progress = totalSeconds > 0 ? clamped / totalSeconds : 0;
-  const mins = Math.floor(clamped / 60);
-  const secs = clamped % 60;
-  const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-
-  const radius = 34;
-  const circumference = 2 * Math.PI * radius;
-  const dashOffset = circumference * (1 - progress);
-  const handAngle = (1 - progress) * 360;
-
-  return (
-    <div className="flex items-center gap-5 py-2">
-      {/* Crisp Cardless Cartoon Radial Clock */}
-      <div className="relative w-28 h-28 shrink-0 flex items-center justify-center">
-        <svg viewBox="0 0 140 140" className="w-full h-full" aria-hidden="true">
-          <circle cx="70" cy="70" r="63" fill="#FFFFFF" stroke="#141416" strokeWidth="4.5" />
-          {Array.from({ length: 36 }).map((_, i) => {
-            const angle = (i * 360) / 36;
-            const isMajor = i % 9 === 0;
-            return (
-              <line
-                key={i}
-                x1="70"
-                y1={isMajor ? 12 : 15}
-                x2="70"
-                y2={isMajor ? 22 : 19}
-                stroke="#141416"
-                strokeOpacity={isMajor ? 0.95 : 0.28}
-                strokeWidth={isMajor ? 2.6 : 1.4}
-                strokeLinecap="round"
-                transform={`rotate(${angle} 70 70)`}
-              />
-            );
-          })}
-          <circle cx="70" cy="70" r={radius} fill="none" stroke="#E5EAE6" strokeWidth="12" />
-          <circle
-            cx="70"
-            cy="70"
-            r={radius}
-            fill="none"
-            stroke="#FA664B"
-            strokeWidth="12"
-            strokeLinecap="round"
-            strokeDasharray={circumference}
-            strokeDashoffset={dashOffset}
-            transform="rotate(-90 70 70)"
-            className="transition-all duration-500"
-          />
-          <circle cx="70" cy="70" r="22" fill="#FFFFFF" />
-          <line
-            x1="70"
-            y1="70"
-            x2="70"
-            y2="35"
-            stroke="#141416"
-            strokeWidth="3.2"
-            strokeLinecap="round"
-            transform={`rotate(${handAngle} 70 70)`}
-          />
-          <circle cx="70" cy="70" r="4.5" fill="#FA664B" stroke="#141416" strokeWidth="2" />
-        </svg>
-      </div>
-
-      <div>
-        <p className="text-xs font-semibold text-[#C4D0C5] uppercase tracking-wider">
-          5-Min Clock · {statusLabel}
-        </p>
-        <div className="tabular-timer text-4xl font-bold text-[#F9D45C] leading-none mt-1">
-          {formatted}
-        </div>
-        <p className="mt-1.5 text-sm text-white/65">
-          Chat or play a question to clear the photo.
-        </p>
-      </div>
-    </div>
   );
 }

@@ -12,7 +12,6 @@ interface VoiceVibePlayerProps {
   rate?: number;
   recordedAudioUrl?: string | null;
   compact?: boolean;
-  variant?: 'dark' | 'light';
 }
 
 const WAVEFORM_BARS = [
@@ -29,7 +28,6 @@ export function VoiceVibePlayer({
   rate = 0.96,
   recordedAudioUrl,
   compact = false,
-  variant = 'dark',
 }: VoiceVibePlayerProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -69,24 +67,15 @@ export function VoiceVibePlayer({
   };
 
   const remainingSec = Math.max(0, Math.ceil(durationSec * (1 - progress)));
-  const isLight = variant === 'light';
 
   return (
     <div className="py-2">
-      <div className="flex items-center justify-between gap-3 text-sm mb-2.5">
-        <span
-          className={`inline-flex items-center gap-2 font-semibold truncate ${
-            isLight ? 'text-[#141416]' : 'text-white'
-          }`}
-        >
-          <Volume2 className={`w-4 h-4 shrink-0 ${isLight ? 'text-[#141416]' : 'text-[#F9D45C]'}`} />
+      <div className="flex items-center justify-between gap-3 text-xs uppercase tracking-wider mb-2.5">
+        <span className="inline-flex items-center gap-2 font-bold text-[#353334] truncate">
+          <Volume2 className="w-4 h-4 shrink-0 text-white" />
           <span className="truncate">{promptTitle || 'Voice intro'}</span>
         </span>
-        <span
-          className={`tabular-timer text-xs font-bold shrink-0 ${
-            isLight ? 'text-[#141416]/75' : 'text-[#B8E6FE]'
-          }`}
-        >
+        <span className="tabular-timer text-xs font-bold text-[#353334] shrink-0">
           0:{String(remainingSec).padStart(2, '0')}
         </span>
       </div>
@@ -96,11 +85,7 @@ export function VoiceVibePlayer({
           type="button"
           onClick={togglePlay}
           aria-label={isPlaying ? 'Pause voice clip' : 'Play voice clip'}
-          className={`min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center shrink-0 cartoon-btn ${
-            isLight
-              ? 'bg-[#141416] text-white'
-              : 'bg-[#FA664B] text-[#141416]'
-          }`}
+          className="ink-btn min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center shrink-0"
         >
           {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
         </button>
@@ -113,13 +98,7 @@ export function VoiceVibePlayer({
               <span
                 key={idx}
                 className={`flex-1 rounded-full transition-colors duration-150 ${
-                  active
-                    ? isLight
-                      ? 'bg-[#141416]'
-                      : 'bg-[#F9D45C]'
-                    : isLight
-                      ? 'bg-[#141416]/22'
-                      : 'bg-white/25'
+                  active ? 'bg-white' : 'bg-[#353334]/35'
                 }`}
                 style={{ height: `${Math.max(24, height)}%` }}
               />
@@ -132,20 +111,14 @@ export function VoiceVibePlayer({
         <button
           type="button"
           onClick={() => setShowTranscript((prev) => !prev)}
-          className={`mt-2.5 text-xs font-semibold underline underline-offset-4 ${
-            isLight ? 'text-[#141416]/75 hover:text-[#141416]' : 'text-[#B8E6FE] hover:text-white'
-          }`}
+          className="mt-2.5 text-xs font-bold uppercase tracking-wider text-white underline underline-offset-4 hover:text-[#353334]"
         >
           {showTranscript ? 'Hide transcript' : 'Read transcript'}
         </button>
       )}
 
       {showTranscript && transcript && (
-        <p
-          className={`mt-2 text-sm leading-relaxed ${
-            isLight ? 'text-[#141416]/85' : 'text-white/80'
-          }`}
-        >
+        <p className="mt-2 text-sm italic font-medium text-[#353334] leading-relaxed">
           “{transcript}”
         </p>
       )}

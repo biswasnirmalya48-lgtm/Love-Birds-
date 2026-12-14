@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, Clock, Hourglass, MessageCircleHeart, Sparkles, X } from 'lucide-react';
 import { PublicProfile, SparkItem } from '../types';
-import { SparkClockCartoon } from './PlayfulArtwork';
+import { PosterRoseArch, WhiteStarburst } from './PlayfulArtwork';
 import { VeiledPortrait } from './VeiledPortrait';
 
 interface SparksViewProps {
@@ -48,21 +48,25 @@ export function SparksView({
 
   if (!isSignedIn) {
     return (
-      <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 pb-28 md:pb-16 text-center">
-        <SparkClockCartoon className="w-44 h-36 mx-auto" />
-        <h1 className="mt-5 font-cartoon text-4xl sm:text-5xl font-bold text-white">
-          Your 24-Hour Sparks
-        </h1>
-        <p className="mt-3 text-base sm:text-lg text-white/75 max-w-md mx-auto">
-          Sign in with Google to send and receive real 24-hour sparks that expire unless you start a blind date.
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[calc(100vh-144px)] flex flex-col items-center justify-center py-12 pb-28 text-center">
+        <PosterRoseArch className="w-52 sm:w-64" />
+        <div className="mt-4 flex items-center justify-center gap-4 sm:gap-7">
+          <WhiteStarburst className="hidden sm:block w-14 h-14" />
+          <h1 className="font-poster text-5xl sm:text-7xl uppercase text-[#353334] leading-none">
+            24H SPARKS
+          </h1>
+          <WhiteStarburst className="hidden sm:block w-14 h-14" />
+        </div>
+        <p className="mt-3 text-base sm:text-lg font-bold uppercase tracking-wide text-[#353334] max-w-md">
+          SIGN IN TO SEND REAL 24-HOUR SPARKS THAT EXPIRE UNLESS YOU TALK.
         </p>
         <button
           type="button"
           onClick={onPromptSignIn}
-          className="mt-7 min-h-[50px] px-7 py-3 rounded-full bg-[#FA664B] text-[#141416] cartoon-btn text-base font-bold inline-flex items-center gap-2 hover:bg-[#FF7F68]"
+          className="mt-7 ink-btn min-h-[52px] px-8 py-3 rounded-[10px] font-poster text-lg uppercase tracking-wider inline-flex items-center gap-2"
         >
-          Sign In with Google
-          <ArrowRight className="w-4 h-4" />
+          SIGN IN WITH GOOGLE
+          <ArrowRight className="w-5 h-5" />
         </button>
       </section>
     );
@@ -72,7 +76,10 @@ export function SparksView({
     (s) => (s.status === 'active' && s.expiresAtMs > nowMs) || s.status === 'revealed'
   );
   const archivedSparks = sparks.filter(
-    (s) => s.status === 'passed' || s.status === 'expired' || (s.status === 'active' && s.expiresAtMs <= nowMs)
+    (s) =>
+      s.status === 'passed' ||
+      s.status === 'expired' ||
+      (s.status === 'active' && s.expiresAtMs <= nowMs)
   );
 
   const resolveOtherPerson = (spark: SparkItem) => {
@@ -88,47 +95,46 @@ export function SparksView({
 
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-28 md:pb-16">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-8 border-b border-white/12">
-        <div className="flex items-center gap-5">
-          <SparkClockCartoon className="w-24 h-20 sm:w-28 sm:h-24 shrink-0" />
-          <div>
-            <h1 className="font-cartoon text-4xl sm:text-5xl font-bold text-white leading-none">
-              24-Hour Sparks
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-7 border-b-2 border-[#353334]/20">
+        <div>
+          <div className="flex items-center gap-3">
+            <h1 className="font-poster text-5xl sm:text-6xl uppercase text-[#353334] leading-none">
+              24H SPARKS
             </h1>
-            <p className="mt-2 text-base text-white/70">
-              Sparks expire in 24 hours unless you start a blind date or add +6 hours once.
-            </p>
+            <WhiteStarburst className="w-10 h-10 sm:w-12 sm:h-12 shrink-0" />
           </div>
+          <p className="mt-2 text-sm sm:text-base font-bold italic uppercase tracking-wide text-[#353334]/85">
+            SPARKS FADE IN 24 HOURS UNLESS YOU START A BLIND DATE OR ADD +6H ONCE
+          </p>
         </div>
 
-        <div className="flex items-center gap-3 text-sm font-bold text-white/70 tabular-timer self-start md:self-auto">
-          <span className="text-[#F9D45C]">{activeSparks.length} active</span>
+        <div className="flex items-center gap-3 text-sm font-bold uppercase tracking-wider tabular-timer text-[#353334] self-start md:self-auto">
+          <span className="text-white">{activeSparks.length} ACTIVE</span>
           <span aria-hidden="true">·</span>
-          <span>{archivedSparks.length} past</span>
+          <span>{archivedSparks.length} PAST</span>
         </div>
       </div>
 
       {activeSparks.length === 0 ? (
-        <div className="py-14 text-center max-w-lg mx-auto">
-          <SparkClockCartoon className="w-40 h-32 mx-auto" />
-          <h2 className="mt-4 font-cartoon text-3xl sm:text-4xl font-bold text-[#FA664B]">
-            No active sparks yet
+        <div className="py-12 text-center max-w-lg mx-auto flex flex-col items-center">
+          <PosterRoseArch className="w-52 sm:w-60" />
+          <h2 className="mt-5 font-poster text-4xl sm:text-5xl uppercase text-[#353334] leading-none">
+            NO ACTIVE SPARKS
           </h2>
-          <p className="mt-3 text-base text-white/75">
-            Browse real members in Discover and send a 24-hour Spark to start the clock.
+          <p className="mt-3 text-base font-bold uppercase tracking-wide text-[#353334]/85">
+            PICK A MEMBER IN DISCOVER TO START A 24-HOUR CLOCK.
           </p>
           <button
             type="button"
             onClick={onNavigateDiscover}
-            className="mt-7 min-h-[48px] px-7 py-3 rounded-full bg-[#F9D45C] text-[#141416] cartoon-btn text-base font-bold inline-flex items-center gap-2 hover:bg-[#FFE07A]"
+            className="mt-7 ink-btn min-h-[50px] px-7 py-2.5 rounded-[10px] font-poster text-lg uppercase tracking-wider inline-flex items-center gap-2"
           >
-            Go to Discover
-            <ArrowRight className="w-4 h-4" />
+            OPEN DISCOVER
+            <ArrowRight className="w-5 h-5" />
           </button>
         </div>
       ) : (
-        /* Open Cardless Rows Separated by Crisp Hairlines */
-        <div className="divide-y divide-white/12">
+        <div className="divide-y-2 divide-[#353334]/20">
           {activeSparks.map((spark) => {
             const msRemaining = Math.max(0, spark.expiresAtMs - nowMs);
             const isRevealed = spark.status === 'revealed';
@@ -138,14 +144,14 @@ export function SparksView({
             return (
               <article
                 key={spark.id}
-                className="py-9 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+                className="py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
               >
                 <div className="lg:col-span-5">
                   <VeiledPortrait
                     photoUrl={other.photoUrl}
                     name={other.name}
                     revealLevel={isRevealed ? 100 : spark.revealProgress}
-                    aspectClassName="aspect-[4/3.4]"
+                    aspectClassName="aspect-[4/4]"
                     overlayCaption={other.name}
                     overlaySubtext={other.city}
                   />
@@ -154,31 +160,23 @@ export function SparksView({
                 <div className="lg:col-span-7 flex flex-col gap-5">
                   <div className="flex flex-wrap items-baseline justify-between gap-4">
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-white/55">
-                        {isRevealed ? 'Match status' : 'Time remaining'}
+                      <p className="text-xs font-bold uppercase tracking-widest text-white">
+                        {isRevealed ? 'MATCH STATUS' : 'TIME REMAINING'}
                       </p>
-                      <div
-                        className={`tabular-timer text-4xl sm:text-5xl font-bold leading-none mt-1.5 ${
-                          isRevealed
-                            ? 'text-[#C4D0C5]'
-                            : isUrgent
-                              ? 'text-[#FA664B]'
-                              : 'text-[#F9D45C]'
-                        }`}
-                      >
-                        {isRevealed ? 'Unlocked' : formatCountdown(msRemaining)}
+                      <div className="tabular-timer text-4xl sm:text-6xl font-bold leading-none mt-1.5 text-[#353334]">
+                        {isRevealed ? 'UNLOCKED' : formatCountdown(msRemaining)}
                       </div>
                     </div>
 
-                    <span className="text-sm font-bold tabular-timer text-[#B8E6FE] inline-flex items-center gap-1.5">
+                    <span className="text-sm font-bold uppercase tracking-wider tabular-timer text-white inline-flex items-center gap-1.5">
                       {isRevealed ? <Sparkles className="w-4 h-4" /> : <Hourglass className="w-4 h-4" />}
-                      {isRevealed ? '100% clear' : `${spark.revealProgress}% clear`}
+                      {isRevealed ? '100% CLEAR' : `${spark.revealProgress}% CLEAR`}
                     </span>
                   </div>
 
                   {isUrgent && !isRevealed && (
-                    <p className="text-sm font-bold text-[#FA664B]">
-                      Expiring soon — start a 5-minute date or add +6 hours before time runs out.
+                    <p className="text-sm font-bold italic uppercase tracking-wide text-white">
+                      EXPIRING SOON — START A BLIND DATE OR ADD +6 HOURS.
                     </p>
                   )}
 
@@ -194,10 +192,10 @@ export function SparksView({
                           setBusyId(null);
                         }
                       }}
-                      className="min-h-[48px] px-6 py-2.5 rounded-full bg-[#FA664B] text-[#141416] cartoon-btn text-sm font-bold inline-flex items-center gap-2 hover:bg-[#FF7F68] whitespace-nowrap"
+                      className="ink-btn min-h-[48px] px-6 py-2.5 rounded-[10px] font-poster text-base uppercase tracking-wider inline-flex items-center gap-2 whitespace-nowrap"
                     >
                       <MessageCircleHeart className="w-4 h-4" />
-                      {isRevealed ? 'Open Chat' : 'Start 5-Min Blind Date'}
+                      {isRevealed ? 'OPEN CHAT' : 'START 5-MIN DATE'}
                     </button>
 
                     {!isRevealed && (
@@ -213,10 +211,10 @@ export function SparksView({
                               setBusyId(null);
                             }
                           }}
-                          className="min-h-[48px] px-5 py-2.5 rounded-full bg-[#F9D45C] text-[#141416] cartoon-btn text-sm font-bold hover:bg-[#FFE07A] disabled:opacity-40 inline-flex items-center gap-1.5 whitespace-nowrap"
+                          className="white-btn min-h-[48px] px-5 py-2.5 rounded-[10px] font-poster text-base uppercase tracking-wider disabled:opacity-45 inline-flex items-center gap-1.5 whitespace-nowrap"
                         >
                           <Clock className="w-4 h-4" />
-                          {spark.extendedOnce ? '+6h Added' : 'Add +6 Hours'}
+                          {spark.extendedOnce ? '+6H ADDED' : 'ADD +6H'}
                         </button>
 
                         <button
@@ -230,10 +228,10 @@ export function SparksView({
                               setBusyId(null);
                             }
                           }}
-                          className="min-h-[48px] px-4 py-2.5 rounded-full text-white/70 hover:text-white text-sm font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
+                          className="stamp-box min-h-[48px] px-4 py-2.5 font-poster text-base uppercase tracking-wider inline-flex items-center gap-1.5 whitespace-nowrap"
                         >
                           <X className="w-4 h-4" />
-                          Pass
+                          PASS
                         </button>
                       </>
                     )}
@@ -246,11 +244,11 @@ export function SparksView({
       )}
 
       {archivedSparks.length > 0 && (
-        <div className="mt-12 pt-8 border-t border-white/12">
-          <h2 className="font-cartoon text-2xl font-bold text-white mb-4">
-            Past Sparks
+        <div className="mt-12 pt-8 border-t-2 border-[#353334]/20">
+          <h2 className="font-poster text-2xl sm:text-3xl uppercase text-[#353334] mb-4">
+            PAST SPARKS
           </h2>
-          <div className="divide-y divide-white/10">
+          <div className="divide-y-2 divide-[#353334]/15">
             {archivedSparks.map((spark) => {
               const other = resolveOtherPerson(spark);
               return (
@@ -258,13 +256,13 @@ export function SparksView({
                   key={spark.id}
                   className="py-4 flex items-center justify-between gap-4"
                 >
-                  <div className="text-sm">
-                    <span className="font-bold text-white">{other.name}</span>
-                    <span className="mx-2 text-white/35" aria-hidden="true">·</span>
-                    <span className="text-white/60">{other.city}</span>
+                  <div className="text-sm font-bold uppercase tracking-wide">
+                    <span className="text-[#353334]">{other.name}</span>
+                    <span className="mx-2 text-white" aria-hidden="true">·</span>
+                    <span className="italic text-[#353334]/75">{other.city}</span>
                   </div>
-                  <span className="text-xs font-bold text-white/60 whitespace-nowrap">
-                    {spark.status === 'passed' ? 'Passed' : 'Expired'}
+                  <span className="text-xs font-bold uppercase tracking-wider text-white whitespace-nowrap">
+                    {spark.status === 'passed' ? 'PASSED' : 'EXPIRED'}
                   </span>
                 </div>
               );

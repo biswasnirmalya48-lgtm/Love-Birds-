@@ -39,18 +39,18 @@ export class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#141416] text-white flex items-center justify-center p-6">
+        <div className="min-h-screen bg-[#F67772] text-[#353334] poster-grain flex items-center justify-center p-6">
           <div className="max-w-md w-full text-center">
-            <h1 className="font-cartoon text-4xl font-bold text-[#F9D45C]">
-              Something paused
+            <h1 className="font-poster text-4xl sm:text-5xl uppercase text-[#353334]">
+              SOMETHING PAUSED
             </h1>
-            <p className="mt-3 text-base leading-relaxed text-white/75">
+            <p className="mt-3 text-base font-medium italic text-[#353334]/85 leading-relaxed">
               {this.state.message}
             </p>
             <button
               type="button"
               onClick={this.handleReset}
-              className="mt-6 inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-full bg-[#FA664B] text-[#141416] cartoon-btn text-sm font-bold hover:bg-[#FF7F68] whitespace-nowrap"
+              className="mt-6 ink-btn inline-flex items-center justify-center gap-2 min-h-[50px] px-7 py-3 rounded-[10px] text-sm font-bold uppercase tracking-wider whitespace-nowrap"
             >
               <RefreshCw className="w-4 h-4" />
               Reload LoveBirds

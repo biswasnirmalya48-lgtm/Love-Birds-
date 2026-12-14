@@ -447,28 +447,25 @@ function LoveBirdsWorkspace() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#141416] text-white flex flex-col">
-      {/* Clean Flat Top Bar (3-Zone Contract, Zero Cards) */}
-      <header className="sticky top-0 z-30 h-18 bg-[#141416] border-b border-white/12">
-        <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-8">
-          {/* Zone 1: Brand Wordmark */}
+    <div className="min-h-screen bg-[#F67772] text-[#353334] poster-grain flex flex-col overflow-x-hidden">
+      {/* Crisp Minimal Top Bar (3-Zone Contract on Coral Canvas) */}
+      <header className="sticky top-0 z-30 h-18 bg-[#F67772]/95 backdrop-blur-xs border-b-2 border-[#353334]/15">
+        <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-6">
+          {/* Zone 1: Chunky Hand-Lettered Wordmark */}
           <button
             type="button"
             onClick={() => setActiveTab('blind-date')}
-            className="flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F9D45C]"
+            className="flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
-            <span className="w-9 h-9 rounded-full bg-[#FA664B] text-[#141416] border-2 border-[#141416] font-cartoon text-lg font-bold flex items-center justify-center shrink-0">
-              {userProfile ? userProfile.displayName[0].toUpperCase() : 'L'}
-            </span>
-            <span className="font-cartoon text-2xl font-bold tracking-tight text-white">
-              LoveBirds
+            <span className="font-poster text-2xl sm:text-3xl uppercase tracking-wide text-[#353334] leading-none">
+              LOVEBIRDS
             </span>
           </button>
 
-          {/* Zone 2: Clean Single-Line Text Navigation */}
+          {/* Zone 2: Minimal Big Uppercase Navigation */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-7"
+            className="hidden md:flex items-center gap-8"
           >
             {navItems.map((item) => {
               const active = activeTab === item.id;
@@ -477,20 +474,20 @@ function LoveBirdsWorkspace() {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
-                  className={`relative py-2 text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
-                    active ? 'text-[#F9D45C]' : 'text-white/70 hover:text-white'
+                  className={`relative py-2 text-sm font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
+                    active ? 'text-white' : 'text-[#353334]/80 hover:text-[#353334]'
                   }`}
                 >
                   <span>{item.label}</span>
                   {item.id === 'sparks' && activeSparkCount > 0 && (
-                    <span className="tabular-timer text-xs font-bold text-[#FA664B]">
+                    <span className="tabular-timer text-xs font-bold px-1.5 py-0.5 rounded bg-[#353334] text-white">
                       {activeSparkCount}
                     </span>
                   )}
                   {active && (
                     <span
                       aria-hidden="true"
-                      className="absolute left-0 right-0 -bottom-[19px] h-[3px] bg-[#F9D45C] rounded-full"
+                      className="absolute left-0 right-0 -bottom-[19px] h-[3px] bg-white rounded-full"
                     />
                   )}
                 </button>
@@ -498,12 +495,12 @@ function LoveBirdsWorkspace() {
             })}
           </nav>
 
-          {/* Zone 3: Single Primary Action */}
+          {/* Zone 3: Crisp White Stamp Action Button */}
           <div className="flex items-center shrink-0">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="min-h-[42px] px-4 py-2 rounded-full bg-[#F9D45C] text-[#141416] cartoon-btn text-sm font-bold inline-flex items-center gap-2 hover:bg-[#FFE07A] whitespace-nowrap shrink-0"
+              className="stamp-box min-h-[42px] px-4 py-1.5 text-xs sm:text-sm font-bold uppercase tracking-wider inline-flex items-center gap-2 whitespace-nowrap shrink-0"
             >
               <UserRound className="w-4 h-4" />
               <span className="max-w-[120px] truncate">
@@ -579,17 +576,17 @@ function LoveBirdsWorkspace() {
         )}
       </main>
 
-      <footer className="hidden md:block border-t border-white/10 py-6">
-        <div className="max-w-6xl mx-auto px-6 lg:px-8 flex items-center justify-between text-xs text-white/50">
-          <span className="font-cartoon text-sm font-bold text-white/80">LoveBirds</span>
-          <span>5-minute blind dates · Voice first · 24-hour sparks · Friend vouches</span>
+      <footer className="hidden md:block border-t-2 border-[#353334]/15 py-5">
+        <div className="max-w-6xl mx-auto px-6 lg:px-8 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#353334]/80">
+          <span className="font-poster text-base tracking-wide text-[#353334]">LOVEBIRDS</span>
+          <span className="italic">5-MIN BLIND DATES · VOICE FIRST · 24H SPARKS · FRIEND VOUCHES</span>
         </div>
       </footer>
 
-      {/* Clean Docked Mobile Bottom Navigation */}
+      {/* Crisp Charcoal Docked Mobile Navigation */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-[#141416] border-t border-white/12 grid grid-cols-4 items-center px-2"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-[#353334] border-t-2 border-[#262425] grid grid-cols-4 items-center px-2"
       >
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -600,11 +597,13 @@ function LoveBirdsWorkspace() {
               type="button"
               onClick={() => setActiveTab(item.id)}
               className={`min-h-[48px] flex flex-col items-center justify-center gap-1 transition-colors ${
-                active ? 'text-[#F9D45C]' : 'text-white/60 hover:text-white'
+                active ? 'text-[#F67772]' : 'text-white/70 hover:text-white'
               }`}
             >
               <Icon className="w-5 h-5" />
-              <span className="text-[11px] font-semibold leading-none">{item.label}</span>
+              <span className="text-[11px] font-bold uppercase tracking-wide leading-none">
+                {item.label}
+              </span>
             </button>
           );
         })}
@@ -627,7 +626,7 @@ function LoveBirdsWorkspace() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 max-w-sm rounded-full bg-[#F9D45C] text-[#141416] cartoon-btn px-5 py-2.5 text-sm font-bold"
+          className="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 max-w-sm rounded-[10px] bg-[#353334] text-white border-2 border-white px-5 py-3 text-sm font-bold uppercase tracking-wide"
         >
           {toast}
         </div>
