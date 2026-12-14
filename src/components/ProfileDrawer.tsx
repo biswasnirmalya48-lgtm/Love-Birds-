@@ -226,7 +226,7 @@ export function ProfileDrawer({
                   onClick={() => void onSignIn()}
                   className="mt-7 w-full max-w-xs ink-btn min-h-[52px] px-6 py-3 rounded-[10px] font-poster text-lg uppercase tracking-wider inline-flex items-center justify-center gap-2"
                 >
-                  CONTINUE WITH GOOGLE
+                  CONTINUE TO SIGN IN
                   <ArrowRight className="w-5 h-5" />
                 </motion.button>
               </motion.div>

@@ -1,4 +1,9 @@
-import { User } from 'firebase/auth';
+interface SignedInUser {
+  uid: string;
+  email: string | null;
+  displayName: string | null;
+  photoURL: string | null;
+}
 import {
   BlindDateMessageItem,
   BlindDateRoomItem,
@@ -86,7 +91,9 @@ export function generateWingmanCode(uid: string, name: string): string {
   return `${prefix}-${1000 + hash}`;
 }
 
-export async function ensureUserDocuments(user: User): Promise<PublicProfile> {
+export async function ensureUserDocuments(
+  user: SignedInUser
+): Promise<PublicProfile> {
   const uid = user.uid;
   const profiles = readJson<Record<string, PublicProfile>>(STORAGE_KEYS.PROFILES, {});
   const existing = profiles[uid];

@@ -4,10 +4,9 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { onAuthStateChanged, User } from 'firebase/auth';
+import { SignIn, useClerk, useUser } from '@clerk/react';
 import { Compass, Flame, MessageCircleHeart, ShieldCheck, UserRound } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { auth, signInWithGoogle, signOutUser } from './firebase';
 import {
   addBlindDateMessageDoc,
   createBlindDateRoomDoc,
@@ -47,7 +46,15 @@ import { stopActiveVoiceClip } from './utils/voicePlayer';
 function LoveBirdsWorkspace() {
   const [activeTab, setActiveTab] = useState<AppTab>('blind-date');
   const [authReady, setAuthReady] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
+  // Clerk is the only sign-in. The Clerk user id is also the data key.
+  const {
+    isLoaded: clerkLoaded,
+    isSignedIn: clerkSignedIn,
+    user: clerkUser,
+  } = useUser();
+  const { signOut: clerkSignOut } = useClerk();
+  const [clerkPanelOpen, setClerkPanelOpen] = useState(false);
+  const userEmail = clerkUser?.primaryEmailAddress?.emailAddress ?? null;
   const [userProfile, setUserProfile] = useState<PublicProfile | null>(null);
   const [liveProfiles, setLiveProfiles] = useState<PublicProfile[]>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -69,30 +76,49 @@ function LoveBirdsWorkspace() {
   }, []);
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (nextUser) => {
-      setUser(nextUser);
-      if (nextUser) {
-        try {
-          const ensured = await ensureUserDocuments(nextUser);
-          setUserProfile(ensured);
-        } catch (err) {
-          console.error('Failed initializing user profile:', err);
-        }
-      } else {
-        setUserProfile(null);
-        setLiveProfiles([]);
-        setLiveSparks([]);
-        setLiveRooms([]);
-        setLiveMessages([]);
-        setLiveVouches([]);
-        setSelectedRoomId('');
-      }
-      setAuthReady(true);
-    });
-    return unsub;
-  }, []);
+    if (!clerkLoaded) return;
+    let cancelled = false;
 
-  const uid = user?.uid ?? null;
+    if (!clerkUser) {
+      setUserProfile(null);
+      setLiveProfiles([]);
+      setLiveSparks([]);
+      setLiveRooms([]);
+      setLiveMessages([]);
+      setLiveVouches([]);
+      setSelectedRoomId('');
+      setAuthReady(true);
+      return;
+    }
+
+    const prepare = async () => {
+      try {
+        const ensured = await ensureUserDocuments({
+          uid: clerkUser.id,
+          email: clerkUser.primaryEmailAddress?.emailAddress ?? null,
+          displayName:
+            clerkUser.fullName || clerkUser.username || 'LoveBirds Member',
+          photoURL: clerkUser.imageUrl ?? null,
+        });
+        if (!cancelled) setUserProfile(ensured);
+      } catch (err) {
+        console.error('Failed initializing user profile:', err);
+      } finally {
+        if (!cancelled) setAuthReady(true);
+      }
+    };
+
+    void prepare();
+    return () => {
+      cancelled = true;
+    };
+  }, [clerkLoaded, clerkUser?.id]);
+
+  useEffect(() => {
+    if (clerkSignedIn) setClerkPanelOpen(false);
+  }, [clerkSignedIn]);
+
+  const uid = clerkUser?.id ?? null;
   useEffect(() => {
     if (!authReady || !uid) return;
     const unsubProfiles = subscribeDiscoverableProfiles(uid, setLiveProfiles);
@@ -148,29 +174,12 @@ function LoveBirdsWorkspace() {
   }, [liveProfiles, activeRoom, uid]);
 
   const handleSignIn = async () => {
-    try {
-      await signInWithGoogle();
-      setDrawerOpen(false);
-      showToast('Signed in to LoveBirds.');
-    } catch (err: unknown) {
-      const code =
-        err && typeof err === 'object' && 'code' in err
-          ? String((err as { code?: string }).code)
-          : '';
-      if (code === 'auth/unauthorized-domain') {
-        showToast(`Add ${window.location.hostname} to Firebase Authorized Domains.`);
-      } else if (code === 'auth/popup-blocked') {
-        showToast('Please allow popups for Google Sign-In.');
-      } else if (code === 'auth/popup-closed-by-user') {
-        showToast('Sign-in was cancelled.');
-      } else {
-        showToast('Google Sign-In failed. Check Firebase Auth settings.');
-      }
-    }
+    setDrawerOpen(false);
+    setClerkPanelOpen(true);
   };
 
   const handleSignOut = async () => {
-    await signOutUser();
+    await clerkSignOut();
     setDrawerOpen(false);
     showToast('Signed out.');
   };
@@ -673,7 +682,7 @@ function LoveBirdsWorkspace() {
         isOpen={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         isSignedIn={Boolean(uid)}
-        userEmail={user?.email ?? null}
+        userEmail={userEmail}
         profile={userProfile}
         recordedAudioUrl={recordedAudioUrl}
         onRecordedAudioChange={setRecordedAudioUrl}
@@ -698,6 +707,24 @@ function LoveBirdsWorkspace() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {clerkPanelOpen && (
+        <div className="fixed inset-0 z-[70] flex flex-col items-center justify-center gap-4 overflow-y-auto bg-[#353334]/95 px-4 py-8 backdrop-blur-sm">
+          <div className="flex w-full max-w-md items-center justify-between gap-4">
+            <span className="font-poster text-xl uppercase text-white">
+              Sign in to LoveBirds
+            </span>
+            <button
+              type="button"
+              onClick={() => setClerkPanelOpen(false)}
+              className="min-h-[44px] rounded-[10px] border-2 border-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/10"
+            >
+              CLOSE
+            </button>
+          </div>
+          <SignIn routing="hash" />
+        </div>
+      )}
     </div>
   );
 }

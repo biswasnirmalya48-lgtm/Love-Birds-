@@ -334,7 +334,7 @@ export function BlindDateStudio({
                   whileTap={{ scale: 0.93 }}
                   className="ink-btn min-h-[52px] px-8 py-3 rounded-[10px] font-poster text-lg sm:text-xl uppercase tracking-wider inline-flex items-center gap-2.5 whitespace-nowrap"
                 >
-                  SIGN IN WITH GOOGLE
+                  CONTINUE TO SIGN IN
                   <motion.span
                     animate={{ x: [0, 5, 0] }}
                     transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}

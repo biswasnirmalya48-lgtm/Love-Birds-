@@ -86,7 +86,7 @@ export function DiscoverView({
           onClick={onPromptSignIn}
           className="mt-7 ink-btn min-h-[52px] px-8 py-3 rounded-[10px] font-poster text-lg uppercase tracking-wider inline-flex items-center gap-2"
         >
-          SIGN IN WITH GOOGLE
+          CONTINUE TO SIGN IN
           <ArrowRight className="w-5 h-5" />
         </motion.button>
       </section>
