@@ -184,24 +184,45 @@ function toVouchItem(row: VouchRow): WingmanVouchItem {
   };
 }
 
-/** Subscribe to live table changes. Returns an unsubscribe function. */
+/**
+ * Subscribe to live table changes. Returns an unsubscribe function.
+ *
+ * Realtime messages are the fast path. A short poll runs as a fallback, so a
+ * new message always shows up even if the realtime socket is not authorised
+ * (the Clerk token is short lived).
+ */
 function watchTable(
   name: string,
   table: string,
   filter: string | undefined,
   onChange: () => void
 ): () => void {
-  void ensureRealtimeAuth();
-  const ch = supabase
-    .channel(name)
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table, ...(filter ? { filter } : {}) },
-      () => onChange()
-    )
-    .subscribe();
+  let stopped = false;
+  let channel: ReturnType<typeof supabase.channel> | null = null;
+
+  void (async () => {
+    await ensureRealtimeAuth();
+    if (stopped) return;
+    channel = supabase
+      .channel(name)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table, ...(filter ? { filter } : {}) },
+        () => onChange()
+      )
+      .subscribe();
+  })();
+
+  const timer = window.setInterval(() => {
+    if (stopped) return;
+    void ensureRealtimeAuth();
+    onChange();
+  }, 4000);
+
   return () => {
-    void supabase.removeChannel(ch);
+    stopped = true;
+    window.clearInterval(timer);
+    if (channel) void supabase.removeChannel(channel);
   };
 }
 
