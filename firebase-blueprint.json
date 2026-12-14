@@ -1,0 +1,415 @@
+{
+  "entities": {
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Discovery-safe public dating profile for a LoveBirds member without private PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "age": {
+          "type": "number"
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "profession": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 320
+        },
+        "voicePromptTitle": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "voiceTranscript": {
+          "type": "string",
+          "maxLength": 280
+        },
+        "interests": {
+          "type": "array"
+        },
+        "portraitKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "wingmanCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 20,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "isDiscoverable": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "age",
+        "city",
+        "profession",
+        "bio",
+        "voicePromptTitle",
+        "voiceTranscript",
+        "interests",
+        "portraitKey",
+        "wingmanCode",
+        "isDiscoverable",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PrivateAccount": {
+      "title": "PrivateAccount",
+      "description": "Owner-only private account document isolating user email and onboarding state.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "completedOnboarding": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "completedOnboarding", "createdAt", "updatedAt"]
+    },
+    "Spark": {
+      "title": "Spark",
+      "description": "A 24-hour fading spark between two LoveBirds profiles that expires unless acted upon.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "participantIds": {
+          "type": "array"
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "targetCity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "targetPortraitKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "isCommunityProfile": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "revealed", "passed", "expired"]
+        },
+        "revealProgress": {
+          "type": "number"
+        },
+        "extendedOnce": {
+          "type": "boolean"
+        },
+        "expiresAtMs": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "participantIds",
+        "targetId",
+        "targetName",
+        "targetCity",
+        "targetPortraitKey",
+        "isCommunityProfile",
+        "status",
+        "revealProgress",
+        "extendedOnce",
+        "expiresAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BlindDateRoom": {
+      "title": "BlindDateRoom",
+      "description": "Timed 5-minute blind date session tracking progressive reveal clarity and dilemma rounds.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "participantIds": {
+          "type": "array"
+        },
+        "partnerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "partnerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "partnerPortraitKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "isCommunityProfile": {
+          "type": "boolean"
+        },
+        "sparkId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "status": {
+          "type": "string",
+          "enum": ["live", "reveal_ready", "kept", "passed"]
+        },
+        "revealLevel": {
+          "type": "number"
+        },
+        "dilemmasCompleted": {
+          "type": "number"
+        },
+        "messageCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "participantIds",
+        "partnerId",
+        "partnerName",
+        "partnerPortraitKey",
+        "isCommunityProfile",
+        "sparkId",
+        "status",
+        "revealLevel",
+        "dilemmasCompleted",
+        "messageCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BlindDateMessage": {
+      "title": "BlindDateMessage",
+      "description": "A chat or compatibility dilemma message inside a blind date room.",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderRole": {
+          "type": "string",
+          "enum": ["user", "partner", "system"]
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["chat", "dilemma", "system"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "roomId",
+        "authorUid",
+        "senderRole",
+        "senderName",
+        "text",
+        "kind",
+        "createdAt"
+      ]
+    },
+    "WingmanVouch": {
+      "title": "WingmanVouch",
+      "description": "A friend-authored wingman trust endorsement attached to a user's wingman code.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "targetUserId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetWingmanCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 20,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "relationship": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 50
+        },
+        "endorsementTag": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 50
+        },
+        "note": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 200
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "authorId",
+        "authorName",
+        "targetUserId",
+        "targetWingmanCode",
+        "relationship",
+        "endorsementTag",
+        "note",
+        "isPublic",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Discovery-safe public member profiles without PII."
+    },
+    "/privateAccounts/{userId}": {
+      "schema": { "$ref": "#/entities/PrivateAccount" },
+      "description": "Owner-only private account metadata and email."
+    },
+    "/sparks/{sparkId}": {
+      "schema": { "$ref": "#/entities/Spark" },
+      "description": "24-hour fading sparks scoped strictly to their two participants."
+    },
+    "/blindDates/{roomId}": {
+      "schema": { "$ref": "#/entities/BlindDateRoom" },
+      "description": "Timed 5-minute blind date sessions scoped strictly to participants."
+    },
+    "/blindDates/{roomId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/BlindDateMessage" },
+      "description": "Messages and dilemma results belonging to a blind date room."
+    },
+    "/vouches/{vouchId}": {
+      "schema": { "$ref": "#/entities/WingmanVouch" },
+      "description": "Friend-authored wingman vouch endorsements."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "LoveBirds",
+  "description": "A conversation-first blind dating app featuring timed 5-minute blind date rooms, progressive photo blur reveal, voice-first vibe clips, interactive compatibility dilemmas, 24-hour fading sparks, and friend wingman vouches.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,58 @@
+import { CompatibilityDilemma } from '../types';
+
+export const COMPATIBILITY_DILEMMAS: CompatibilityDilemma[] = [
+  {
+    id: 'dilemma_sunday',
+    category: 'First-Date Scenario',
+    prompt: 'Two hours open on a golden Sunday afternoon. Which detour wins?',
+    optionA: 'Hidden neighborhood bakery + long aimless walk',
+    optionB: 'Tiny vinyl listening bar + bold conversation cards',
+    sparkNoteA: 'Slow-paced, sunlit, zero pretense.',
+    sparkNoteB: 'Atmospheric, curious, instant spark.',
+  },
+  {
+    id: 'dilemma_phone',
+    category: 'Unpopular Opinion',
+    prompt: 'Leaving your phone completely off the table during a first date:',
+    optionA: 'Non-negotiable green flag—full presence only',
+    optionB: 'Nice in theory, unless we need to share a song or photo',
+    sparkNoteA: 'Old-school attention that makes five minutes feel timeless.',
+    sparkNoteB: 'Playful and practical when used to show, not scroll.',
+  },
+  {
+    id: 'dilemma_travel',
+    category: 'Would You Rather',
+    prompt: 'A surprise 48-hour getaway this Friday evening:',
+    optionA: 'Rainy coastal cabin with a fireplace and vinyl stack',
+    optionB: 'Sleeper train to a lively city you have never walked',
+    sparkNoteA: 'Cozy intimacy and deep late-night talks.',
+    sparkNoteB: 'Electric curiosity and shared adventure.',
+  },
+  {
+    id: 'dilemma_honesty',
+    category: 'Unpopular Opinion',
+    prompt: 'If a date is lovely as a person, just not a romantic match:',
+    optionA: 'Send a warm, honest note the next morning—zero ghosting',
+    optionB: 'Say it kindly in the moment so nobody wonders',
+    sparkNoteA: 'Thoughtful closure with breathing room.',
+    sparkNoteB: 'Direct, brave, and unmistakably clear.',
+  },
+  {
+    id: 'dilemma_dinner',
+    category: 'First-Date Scenario',
+    prompt: 'You are cooking together for the first time. Who leads?',
+    optionA: 'One chops and pours wine while the other improvises the sauce',
+    optionB: 'Chaotic joint experiment with music turned way up',
+    sparkNoteA: 'Effortless rhythm and clear teamwork.',
+    sparkNoteB: 'Laughter, flour on the counter, unforgettable night.',
+  },
+  {
+    id: 'dilemma_voice',
+    category: 'Would You Rather',
+    prompt: 'Before meeting in person, what builds stronger chemistry?',
+    optionA: 'Three meandering late-night voice notes',
+    optionB: 'One intense 5-minute blind date text sprint',
+    sparkNoteA: 'Tone, laugh, and cadence say what text hides.',
+    sparkNoteB: 'Fast wit and instinctive honesty under a clock.',
+  },
+];

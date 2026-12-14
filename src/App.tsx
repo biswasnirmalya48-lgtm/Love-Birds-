@@ -1,0 +1,645 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { Compass, Flame, MessageCircleHeart, ShieldCheck, UserRound } from 'lucide-react';
+import { auth, signInWithGoogle, signOutUser } from './firebase';
+import {
+  addBlindDateMessageDoc,
+  createBlindDateRoomDoc,
+  createSparkDoc,
+  createWingmanVouchDoc,
+  deleteWingmanVouchDoc,
+  ensureUserDocuments,
+  extendSparkOnce,
+  lookupProfileByWingmanCode,
+  subscribeDiscoverableProfiles,
+  subscribePublicVouches,
+  subscribeRoomMessages,
+  subscribeUserBlindDates,
+  subscribeUserSparks,
+  updateBlindDateRoomDoc,
+  updateSparkProgressOrStatus,
+  updateUserPublicProfile,
+} from './services/firestoreService';
+import {
+  AppTab,
+  BlindDateMessageItem,
+  BlindDateRoomItem,
+  CompatibilityDilemma,
+  PublicProfile,
+  SparkItem,
+  WingmanVouchItem,
+} from './types';
+import { BlindDateStudio } from './components/BlindDateStudio';
+import { DiscoverView } from './components/DiscoverView';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { ProfileDrawer } from './components/ProfileDrawer';
+import { SparksView } from './components/SparksView';
+import { WingmanHubView } from './components/WingmanHubView';
+import { stopActiveVoiceClip } from './utils/voicePlayer';
+
+function LoveBirdsWorkspace() {
+  const [activeTab, setActiveTab] = useState<AppTab>('blind-date');
+  const [authReady, setAuthReady] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [userProfile, setUserProfile] = useState<PublicProfile | null>(null);
+  const [liveProfiles, setLiveProfiles] = useState<PublicProfile[]>([]);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [recordedAudioUrl, setRecordedAudioUrl] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+
+  // Strictly real Firestore-synced collections
+  const [liveSparks, setLiveSparks] = useState<SparkItem[]>([]);
+  const [liveRooms, setLiveRooms] = useState<BlindDateRoomItem[]>([]);
+  const [liveMessages, setLiveMessages] = useState<BlindDateMessageItem[]>([]);
+  const [liveVouches, setLiveVouches] = useState<WingmanVouchItem[]>([]);
+  const [selectedRoomId, setSelectedRoomId] = useState<string>('');
+
+  const showToast = useCallback((message: string) => {
+    setToast(message);
+    window.setTimeout(() => {
+      setToast((current) => (current === message ? null : current));
+    }, 3400);
+  }, []);
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, async (nextUser) => {
+      setUser(nextUser);
+      if (nextUser) {
+        try {
+          const ensured = await ensureUserDocuments(nextUser);
+          setUserProfile(ensured);
+        } catch (err) {
+          console.error('Failed initializing user profile:', err);
+        }
+      } else {
+        setUserProfile(null);
+        setLiveProfiles([]);
+        setLiveSparks([]);
+        setLiveRooms([]);
+        setLiveMessages([]);
+        setLiveVouches([]);
+        setSelectedRoomId('');
+      }
+      setAuthReady(true);
+    });
+    return unsub;
+  }, []);
+
+  const uid = user?.uid ?? null;
+  useEffect(() => {
+    if (!authReady || !uid) return;
+    const unsubProfiles = subscribeDiscoverableProfiles(uid, setLiveProfiles);
+    const unsubSparks = subscribeUserSparks(uid, setLiveSparks);
+    const unsubRooms = subscribeUserBlindDates(uid, setLiveRooms);
+    const unsubVouches = subscribePublicVouches(setLiveVouches);
+    return () => {
+      unsubProfiles();
+      unsubSparks();
+      unsubRooms();
+      unsubVouches();
+    };
+  }, [authReady, uid]);
+
+  const activeRoom = useMemo(() => {
+    if (liveRooms.length === 0) return null;
+    const matched = liveRooms.find((r) => r.id === selectedRoomId);
+    return matched || liveRooms[0];
+  }, [liveRooms, selectedRoomId]);
+
+  useEffect(() => {
+    if (!authReady || !uid || !activeRoom) {
+      setLiveMessages([]);
+      return;
+    }
+    return subscribeRoomMessages(activeRoom.id, setLiveMessages);
+  }, [authReady, uid, activeRoom?.id]);
+
+  useEffect(() => {
+    stopActiveVoiceClip();
+  }, [activeTab]);
+
+  const activePartnerProfile = useMemo((): PublicProfile | null => {
+    if (!activeRoom || !uid) return null;
+    const otherUid =
+      activeRoom.participantIds.find((id) => id !== uid) || activeRoom.partnerId;
+    const found = liveProfiles.find((p) => p.uid === otherUid);
+    if (found) return found;
+    return {
+      uid: otherUid,
+      displayName: activeRoom.partnerName,
+      age: 25,
+      city: 'LoveBirds Member',
+      profession: 'Member',
+      bio: '',
+      voicePromptTitle: '',
+      voiceTranscript: '',
+      interests: [],
+      portraitKey: 'member',
+      wingmanCode: '',
+      isDiscoverable: true,
+    };
+  }, [liveProfiles, activeRoom, uid]);
+
+  const handleSignIn = async () => {
+    try {
+      await signInWithGoogle();
+      setDrawerOpen(false);
+      showToast('Signed in to LoveBirds.');
+    } catch {
+      showToast('Sign-in was cancelled.');
+    }
+  };
+
+  const handleSignOut = async () => {
+    await signOutUser();
+    setDrawerOpen(false);
+    showToast('Signed out.');
+  };
+
+  const handleStartBlindDateWith = async (
+    partner: PublicProfile,
+    sparkId = ''
+  ) => {
+    stopActiveVoiceClip();
+    if (!uid) {
+      setDrawerOpen(true);
+      return;
+    }
+
+    const existingLive = liveRooms.find(
+      (r) => r.participantIds.includes(partner.uid) && r.status !== 'passed'
+    );
+    if (existingLive) {
+      setSelectedRoomId(existingLive.id);
+      setActiveTab('blind-date');
+      return;
+    }
+
+    const created = await createBlindDateRoomDoc(uid, partner, sparkId);
+    await addBlindDateMessageDoc(
+      created.id,
+      uid,
+      'system',
+      'LoveBirds',
+      `5-minute blind date with ${partner.displayName.split(' ')[0]} started. Send messages or play a game to clear the photo.`,
+      'system'
+    );
+    setSelectedRoomId(created.id);
+    setActiveTab('blind-date');
+    showToast(`Blind date started with ${partner.displayName.split(' ')[0]}.`);
+  };
+
+  const handleStartBlindDateByCode = async (
+    code: string
+  ): Promise<{ ok: boolean; message: string }> => {
+    if (!uid || !userProfile) {
+      return { ok: false, message: 'Sign in first to start a blind date.' };
+    }
+    const clean = code.trim().toUpperCase();
+    if (clean === userProfile.wingmanCode) {
+      return { ok: false, message: 'That is your own code—enter another member’s code.' };
+    }
+    const target = await lookupProfileByWingmanCode(clean);
+    if (!target) {
+      return { ok: false, message: `No member found with code ${clean}.` };
+    }
+    await handleStartBlindDateWith(target);
+    return { ok: true, message: 'Room opened!' };
+  };
+
+  const handleSendMessage = async (text: string) => {
+    if (!uid || !activeRoom) return;
+    const senderName = userProfile?.displayName || 'Member';
+    const nextReveal = Math.min(100, activeRoom.revealLevel + 12);
+    const nextMsgCount = activeRoom.messageCount + 1;
+    const nextStatus =
+      activeRoom.status === 'kept'
+        ? 'kept'
+        : nextReveal >= 100
+          ? 'reveal_ready'
+          : activeRoom.status;
+
+    await addBlindDateMessageDoc(
+      activeRoom.id,
+      uid,
+      'user',
+      senderName,
+      text,
+      'chat'
+    );
+    await updateBlindDateRoomDoc(activeRoom.id, {
+      revealLevel: nextReveal,
+      dilemmasCompleted: activeRoom.dilemmasCompleted,
+      messageCount: nextMsgCount,
+      status: nextStatus,
+    });
+
+    if (activeRoom.sparkId) {
+      const matchedSpark = liveSparks.find((s) => s.id === activeRoom.sparkId);
+      if (matchedSpark && matchedSpark.status === 'active') {
+        await updateSparkProgressOrStatus(
+          matchedSpark.id,
+          Math.max(matchedSpark.revealProgress, nextReveal),
+          'active'
+        );
+      }
+    }
+
+    if (nextReveal >= 100 && activeRoom.revealLevel < 100) {
+      showToast('Photo reached 100% clarity — ready to unlock!');
+    }
+  };
+
+  const handleCompleteDilemma = async (
+    dilemma: CompatibilityDilemma,
+    userPick: 'A' | 'B'
+  ) => {
+    if (!uid || !activeRoom) return;
+    const senderName = userProfile?.displayName.split(' ')[0] || 'Member';
+    const pickedText = userPick === 'A' ? dilemma.optionA : dilemma.optionB;
+    const summaryText = `${senderName} answered "${dilemma.prompt}" → ${pickedText} (+20% clearer photo)`;
+
+    const nextReveal = Math.min(100, activeRoom.revealLevel + 20);
+    const nextDilemmas = activeRoom.dilemmasCompleted + 1;
+    const nextStatus =
+      activeRoom.status === 'kept'
+        ? 'kept'
+        : nextReveal >= 100
+          ? 'reveal_ready'
+          : activeRoom.status;
+
+    await addBlindDateMessageDoc(
+      activeRoom.id,
+      uid,
+      'system',
+      'Quick Question',
+      summaryText,
+      'dilemma'
+    );
+    await updateBlindDateRoomDoc(activeRoom.id, {
+      revealLevel: nextReveal,
+      dilemmasCompleted: nextDilemmas,
+      messageCount: activeRoom.messageCount + 1,
+      status: nextStatus,
+    });
+
+    showToast(`Photo clarity reached ${nextReveal}%!`);
+  };
+
+  const handleKeepSpark = async () => {
+    if (!uid || !activeRoom || !activePartnerProfile) return;
+    await updateBlindDateRoomDoc(activeRoom.id, {
+      revealLevel: 100,
+      dilemmasCompleted: activeRoom.dilemmasCompleted,
+      messageCount: activeRoom.messageCount,
+      status: 'kept',
+    });
+    await addBlindDateMessageDoc(
+      activeRoom.id,
+      uid,
+      'system',
+      'LoveBirds',
+      'Match kept — full photo unlocked permanently.',
+      'system'
+    );
+
+    const linkedSpark =
+      liveSparks.find((s) => s.id === activeRoom.sparkId) ||
+      liveSparks.find(
+        (s) =>
+          s.participantIds.includes(activePartnerProfile.uid) &&
+          s.status === 'active'
+      );
+
+    if (linkedSpark) {
+      await updateSparkProgressOrStatus(linkedSpark.id, 100, 'revealed');
+    } else if (liveProfiles.some((p) => p.uid === activePartnerProfile.uid)) {
+      const created = await createSparkDoc(uid, activePartnerProfile);
+      await updateSparkProgressOrStatus(created.id, 100, 'revealed');
+    }
+
+    showToast(`Full photo unlocked with ${activePartnerProfile.displayName.split(' ')[0]}!`);
+  };
+
+  const handlePassGracefully = async () => {
+    if (!uid || !activeRoom) return;
+    await updateBlindDateRoomDoc(activeRoom.id, {
+      revealLevel: activeRoom.revealLevel,
+      dilemmasCompleted: activeRoom.dilemmasCompleted,
+      messageCount: activeRoom.messageCount,
+      status: 'passed',
+    });
+    showToast('Chat closed kindly.');
+  };
+
+  const handleSendSpark = async (target: PublicProfile) => {
+    if (!uid) {
+      setDrawerOpen(true);
+      return;
+    }
+    await createSparkDoc(uid, target);
+    showToast(`24-hour Spark sent to ${target.displayName.split(' ')[0]}.`);
+  };
+
+  const handleExtendSpark = async (spark: SparkItem) => {
+    if (!uid) return;
+    await extendSparkOnce(spark);
+    showToast('Added +6 hours to this match.');
+  };
+
+  const handleLetSparkFade = async (spark: SparkItem) => {
+    if (!uid) return;
+    await updateSparkProgressOrStatus(spark.id, spark.revealProgress, 'passed');
+    showToast('Match removed.');
+  };
+
+  const handleOpenBlindDateFromSpark = async (spark: SparkItem) => {
+    if (!uid) return;
+    const otherUid =
+      spark.participantIds.find((id) => id !== uid) || spark.targetId;
+    const found = liveProfiles.find((p) => p.uid === otherUid);
+    if (!found) {
+      showToast('This member is currently hidden from Discover.');
+      return;
+    }
+    await handleStartBlindDateWith(found, spark.id);
+  };
+
+  const handleSubmitVouch = async (params: {
+    wingmanCode: string;
+    relationship: string;
+    endorsementTag: string;
+    note: string;
+  }): Promise<{ ok: boolean; message: string }> => {
+    if (!uid || !userProfile) {
+      return { ok: false, message: 'Sign in with Google to post a friend note.' };
+    }
+
+    const code = params.wingmanCode.trim().toUpperCase();
+    if (code === userProfile.wingmanCode) {
+      return {
+        ok: false,
+        message: 'You cannot vouch for your own code—share it with a friend instead.',
+      };
+    }
+
+    const liveTarget = await lookupProfileByWingmanCode(code);
+    if (!liveTarget) {
+      return {
+        ok: false,
+        message: `No member matched code ${code}. Double-check with your friend.`,
+      };
+    }
+
+    await createWingmanVouchDoc({
+      authorId: uid,
+      authorName: userProfile.displayName,
+      targetUserId: liveTarget.uid,
+      targetWingmanCode: code,
+      relationship: params.relationship,
+      endorsementTag: params.endorsementTag,
+      note: params.note,
+    });
+
+    showToast(`Friend note posted for ${liveTarget.displayName}!`);
+    return {
+      ok: true,
+      message: `Friend note added to ${liveTarget.displayName}’s profile.`,
+    };
+  };
+
+  const handleDeleteVouch = async (vouchId: string) => {
+    await deleteWingmanVouchDoc(vouchId);
+    showToast('Friend note deleted.');
+  };
+
+  const handleSaveProfile = async (updates: {
+    displayName: string;
+    age: number;
+    city: string;
+    profession: string;
+    bio: string;
+    voicePromptTitle: string;
+    voiceTranscript: string;
+    interests: string[];
+    isDiscoverable: boolean;
+  }) => {
+    if (!uid || !userProfile) return;
+    await updateUserPublicProfile(uid, updates);
+    setUserProfile({ ...userProfile, ...updates });
+    showToast('Profile saved.');
+  };
+
+  const activeSparkCount = liveSparks.filter(
+    (s) => s.status === 'active' || s.status === 'revealed'
+  ).length;
+
+  const navItems: { id: AppTab; label: string; icon: typeof MessageCircleHeart }[] = [
+    { id: 'blind-date', label: 'Blind Date', icon: MessageCircleHeart },
+    { id: 'discover', label: 'Discover', icon: Compass },
+    { id: 'sparks', label: 'Sparks', icon: Flame },
+    { id: 'wingman', label: 'Wingman', icon: ShieldCheck },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#141416] text-white flex flex-col">
+      {/* Clean Flat Top Bar (3-Zone Contract, Zero Cards) */}
+      <header className="sticky top-0 z-30 h-18 bg-[#141416] border-b border-white/12">
+        <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-8">
+          {/* Zone 1: Brand Wordmark */}
+          <button
+            type="button"
+            onClick={() => setActiveTab('blind-date')}
+            className="flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F9D45C]"
+          >
+            <span className="w-9 h-9 rounded-full bg-[#FA664B] text-[#141416] border-2 border-[#141416] font-cartoon text-lg font-bold flex items-center justify-center shrink-0">
+              {userProfile ? userProfile.displayName[0].toUpperCase() : 'L'}
+            </span>
+            <span className="font-cartoon text-2xl font-bold tracking-tight text-white">
+              LoveBirds
+            </span>
+          </button>
+
+          {/* Zone 2: Clean Single-Line Text Navigation */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden md:flex items-center gap-7"
+          >
+            {navItems.map((item) => {
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  className={`relative py-2 text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
+                    active ? 'text-[#F9D45C]' : 'text-white/70 hover:text-white'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {item.id === 'sparks' && activeSparkCount > 0 && (
+                    <span className="tabular-timer text-xs font-bold text-[#FA664B]">
+                      {activeSparkCount}
+                    </span>
+                  )}
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 right-0 -bottom-[19px] h-[3px] bg-[#F9D45C] rounded-full"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Zone 3: Single Primary Action */}
+          <div className="flex items-center shrink-0">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              className="min-h-[42px] px-4 py-2 rounded-full bg-[#F9D45C] text-[#141416] cartoon-btn text-sm font-bold inline-flex items-center gap-2 hover:bg-[#FFE07A] whitespace-nowrap shrink-0"
+            >
+              <UserRound className="w-4 h-4" />
+              <span className="max-w-[120px] truncate">
+                {userProfile ? userProfile.displayName.split(' ')[0] : 'Sign In'}
+              </span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1">
+        {activeTab === 'blind-date' && (
+          <BlindDateStudio
+            activeRoom={activeRoom}
+            partnerProfile={activePartnerProfile}
+            currentUserProfile={userProfile}
+            discoverableProfiles={liveProfiles}
+            messages={liveMessages}
+            rooms={liveRooms}
+            vouches={liveVouches}
+            currentUid={uid}
+            isSignedIn={Boolean(uid)}
+            onSelectRoom={setSelectedRoomId}
+            onStartBlindDateWith={(p) => handleStartBlindDateWith(p)}
+            onStartBlindDateByCode={handleStartBlindDateByCode}
+            onSendMessage={handleSendMessage}
+            onCompleteDilemma={handleCompleteDilemma}
+            onKeepSpark={handleKeepSpark}
+            onPassGracefully={handlePassGracefully}
+            onPromptSignIn={() => setDrawerOpen(true)}
+            onNavigateDiscover={() => setActiveTab('discover')}
+          />
+        )}
+
+        {activeTab === 'discover' && (
+          <DiscoverView
+            profiles={liveProfiles}
+            sparks={liveSparks}
+            vouches={liveVouches}
+            isSignedIn={Boolean(uid)}
+            onSendSpark={handleSendSpark}
+            onStartBlindDate={(p) => handleStartBlindDateWith(p)}
+            onPromptSignIn={() => setDrawerOpen(true)}
+            onOpenProfile={() => setDrawerOpen(true)}
+          />
+        )}
+
+        {activeTab === 'sparks' && (
+          <SparksView
+            sparks={liveSparks}
+            profiles={liveProfiles}
+            currentUid={uid}
+            isSignedIn={Boolean(uid)}
+            onExtendSpark={handleExtendSpark}
+            onLetFade={handleLetSparkFade}
+            onOpenBlindDateFromSpark={handleOpenBlindDateFromSpark}
+            onNavigateDiscover={() => setActiveTab('discover')}
+            onPromptSignIn={() => setDrawerOpen(true)}
+          />
+        )}
+
+        {activeTab === 'wingman' && (
+          <WingmanHubView
+            currentUserProfile={userProfile}
+            currentUid={uid}
+            isSignedIn={Boolean(uid)}
+            allProfiles={liveProfiles}
+            vouches={liveVouches}
+            onSubmitVouch={handleSubmitVouch}
+            onDeleteVouch={handleDeleteVouch}
+            onPromptSignIn={() => setDrawerOpen(true)}
+          />
+        )}
+      </main>
+
+      <footer className="hidden md:block border-t border-white/10 py-6">
+        <div className="max-w-6xl mx-auto px-6 lg:px-8 flex items-center justify-between text-xs text-white/50">
+          <span className="font-cartoon text-sm font-bold text-white/80">LoveBirds</span>
+          <span>5-minute blind dates · Voice first · 24-hour sparks · Friend vouches</span>
+        </div>
+      </footer>
+
+      {/* Clean Docked Mobile Bottom Navigation */}
+      <nav
+        aria-label="Mobile navigation"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-[#141416] border-t border-white/12 grid grid-cols-4 items-center px-2"
+      >
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const active = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setActiveTab(item.id)}
+              className={`min-h-[48px] flex flex-col items-center justify-center gap-1 transition-colors ${
+                active ? 'text-[#F9D45C]' : 'text-white/60 hover:text-white'
+              }`}
+            >
+              <Icon className="w-5 h-5" />
+              <span className="text-[11px] font-semibold leading-none">{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      <ProfileDrawer
+        isOpen={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        isSignedIn={Boolean(uid)}
+        userEmail={user?.email ?? null}
+        profile={userProfile}
+        recordedAudioUrl={recordedAudioUrl}
+        onRecordedAudioChange={setRecordedAudioUrl}
+        onSignIn={handleSignIn}
+        onSignOut={handleSignOut}
+        onSaveProfile={handleSaveProfile}
+      />
+
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 max-w-sm rounded-full bg-[#F9D45C] text-[#141416] cartoon-btn px-5 py-2.5 text-sm font-bold"
+        >
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <LoveBirdsWorkspace />
+    </ErrorBoundary>
+  );
+}

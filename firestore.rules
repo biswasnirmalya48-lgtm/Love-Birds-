@@ -1,0 +1,365 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Hardened Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidInterestsList(list) {
+      return list is list
+        && list.size() <= 5
+        && (list.size() < 1 || isValidString(list[0], 1, 32))
+        && (list.size() < 2 || isValidString(list[1], 1, 32))
+        && (list.size() < 3 || isValidString(list[2], 1, 32))
+        && (list.size() < 4 || isValidString(list[3], 1, 32))
+        && (list.size() < 5 || isValidString(list[4], 1, 32));
+    }
+
+    function isValidParticipantPair(list, uid) {
+      return list is list
+        && list.size() == 2
+        && list[0] is string && isValidId(list[0])
+        && list[1] is string && isValidId(list[1])
+        && list[0] != list[1]
+        && (list[0] == uid || list[1] == uid);
+    }
+
+    // Validation Blueprint: PublicProfile
+    function isValidPublicProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'age', 'city', 'profession', 'bio',
+          'voicePromptTitle', 'voiceTranscript', 'interests', 'portraitKey',
+          'wingmanCode', 'isDiscoverable', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'age', 'city', 'profession', 'bio',
+          'voicePromptTitle', 'voiceTranscript', 'interests', 'portraitKey',
+          'photoUrl', 'wingmanCode', 'isDiscoverable', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && isValidString(data.displayName, 2, 60)
+        && data.age is number && data.age >= 18 && data.age <= 99
+        && isValidString(data.city, 2, 60)
+        && isValidString(data.profession, 2, 80)
+        && isValidString(data.bio, 0, 320)
+        && isValidString(data.voicePromptTitle, 0, 100)
+        && isValidString(data.voiceTranscript, 0, 280)
+        && isValidInterestsList(data.interests)
+        && isValidString(data.portraitKey, 1, 60) && data.portraitKey.matches('^[a-zA-Z0-9_\\-]+$')
+        && (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 400 && (data.photoUrl == '' || data.photoUrl.matches('^https://.*$'))))
+        && isValidString(data.wingmanCode, 6, 20) && data.wingmanCode.matches('^[A-Z0-9\\-]+$')
+        && data.isDiscoverable is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: PrivateAccount
+    function isValidPrivateAccount(data) {
+      return data.keys().hasAll(['uid', 'email', 'completedOnboarding', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'completedOnboarding', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && isValidString(data.email, 3, 160)
+        && data.completedOnboarding is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: Spark
+    function isValidSpark(data) {
+      return data.keys().hasAll([
+          'ownerId', 'participantIds', 'targetId', 'targetName', 'targetCity',
+          'targetPortraitKey', 'isCommunityProfile', 'status', 'revealProgress',
+          'extendedOnce', 'expiresAtMs', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'participantIds', 'targetId', 'targetName', 'targetCity',
+          'targetPortraitKey', 'isCommunityProfile', 'status', 'revealProgress',
+          'extendedOnce', 'expiresAtMs', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && isValidParticipantPair(data.participantIds, request.auth.uid)
+        && isValidId(data.targetId)
+        && isValidString(data.targetName, 1, 60)
+        && isValidString(data.targetCity, 1, 60)
+        && isValidString(data.targetPortraitKey, 1, 60) && data.targetPortraitKey.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.isCommunityProfile is bool
+        && data.status in ['active', 'revealed', 'passed', 'expired']
+        && data.revealProgress is number && data.revealProgress >= 0 && data.revealProgress <= 100
+        && data.extendedOnce is bool
+        && data.expiresAtMs is number && data.expiresAtMs > 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: BlindDateRoom
+    function isValidBlindDateRoom(data) {
+      return data.keys().hasAll([
+          'ownerId', 'participantIds', 'partnerId', 'partnerName', 'partnerPortraitKey',
+          'isCommunityProfile', 'sparkId', 'status', 'revealLevel', 'dilemmasCompleted',
+          'messageCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'participantIds', 'partnerId', 'partnerName', 'partnerPortraitKey',
+          'isCommunityProfile', 'sparkId', 'status', 'revealLevel', 'dilemmasCompleted',
+          'messageCount', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && isValidParticipantPair(data.participantIds, request.auth.uid)
+        && isValidId(data.partnerId)
+        && isValidString(data.partnerName, 1, 60)
+        && isValidString(data.partnerPortraitKey, 1, 60) && data.partnerPortraitKey.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.isCommunityProfile is bool
+        && data.sparkId is string && (data.sparkId == '' || isValidId(data.sparkId))
+        && data.status in ['live', 'reveal_ready', 'kept', 'passed']
+        && data.revealLevel is number && data.revealLevel >= 0 && data.revealLevel <= 100
+        && data.dilemmasCompleted is number && data.dilemmasCompleted >= 0 && data.dilemmasCompleted <= 20
+        && data.messageCount is number && data.messageCount >= 0 && data.messageCount <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: BlindDateMessage
+    function isValidBlindDateMessage(data, roomId) {
+      return data.keys().hasAll([
+          'roomId', 'authorUid', 'senderRole', 'senderName', 'text', 'kind', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'roomId', 'authorUid', 'senderRole', 'senderName', 'text', 'kind', 'createdAt'
+        ])
+        && data.roomId == roomId
+        && isValidId(data.authorUid)
+        && data.authorUid == request.auth.uid
+        && data.senderRole in ['user', 'system']
+        && isValidString(data.senderName, 1, 60)
+        && isValidString(data.text, 1, 500)
+        && data.kind in ['chat', 'dilemma', 'system']
+        && data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: WingmanVouch
+    function isValidWingmanVouch(data) {
+      return data.keys().hasAll([
+          'authorId', 'authorName', 'targetUserId', 'targetWingmanCode',
+          'relationship', 'endorsementTag', 'note', 'isPublic', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'authorId', 'authorName', 'targetUserId', 'targetWingmanCode',
+          'relationship', 'endorsementTag', 'note', 'isPublic', 'createdAt'
+        ])
+        && isValidId(data.authorId)
+        && data.authorId == request.auth.uid
+        && isValidString(data.authorName, 2, 60)
+        && isValidId(data.targetUserId)
+        && data.targetUserId != request.auth.uid
+        && isValidString(data.targetWingmanCode, 6, 20) && data.targetWingmanCode.matches('^[A-Z0-9\\-]+$')
+        && isValidString(data.relationship, 2, 50)
+        && isValidString(data.endorsementTag, 2, 50)
+        && isValidString(data.note, 10, 200)
+        && data.isPublic == true
+        && data.createdAt is timestamp;
+    }
+
+    // Collection: publicProfiles (Discovery-safe, no PII)
+    match /publicProfiles/{userId} {
+      allow get: if isSignedIn() && isValidId(userId)
+        && (userId == request.auth.uid || existing().isDiscoverable == true);
+      allow list: if isSignedIn() && existing().isDiscoverable == true;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidPublicProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidPublicProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().wingmanCode == existing().wingmanCode
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'age', 'city', 'profession', 'bio',
+          'voicePromptTitle', 'voiceTranscript', 'interests',
+          'portraitKey', 'photoUrl', 'isDiscoverable', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(userId) && userId == request.auth.uid;
+    }
+
+    // Collection: privateAccounts (Strict Owner-Only PII)
+    match /privateAccounts/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && userId == request.auth.uid;
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidPrivateAccount(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidPrivateAccount(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['completedOnboarding', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Collection: sparks (24-Hour Fading Sparks, participant-only)
+    match /sparks/{sparkId} {
+      allow get: if isSignedIn() && isValidId(sparkId)
+        && request.auth.uid in existing().participantIds;
+      allow list: if isSignedIn()
+        && request.auth.uid in existing().participantIds;
+      allow create: if isVerifiedUser()
+        && isValidId(sparkId)
+        && isValidSpark(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().isCommunityProfile == false
+        && incoming().status == 'active'
+        && incoming().extendedOnce == false
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/publicProfiles/$(incoming().targetId));
+      allow update: if isVerifiedUser()
+        && isValidId(sparkId)
+        && isValidSpark(incoming())
+        && request.auth.uid in existing().participantIds
+        && incoming().ownerId == existing().ownerId
+        && incoming().participantIds == existing().participantIds
+        && incoming().targetId == existing().targetId
+        && incoming().isCommunityProfile == existing().isCommunityProfile
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && !(existing().status in ['passed', 'expired'])
+        && (
+          // Action: Extend spark once (+6h max)
+          (existing().status == 'active'
+            && existing().extendedOnce == false
+            && incoming().extendedOnce == true
+            && incoming().expiresAtMs > existing().expiresAtMs
+            && incoming().expiresAtMs <= existing().expiresAtMs + 21660000
+            && incoming().diff(existing()).affectedKeys().hasOnly(['extendedOnce', 'expiresAtMs', 'updatedAt']))
+          ||
+          // Action: Advance reveal progress or finalize outcome
+          (incoming().revealProgress >= existing().revealProgress
+            && incoming().diff(existing()).affectedKeys().hasOnly(['revealProgress', 'status', 'updatedAt']))
+        );
+      allow delete: if isVerifiedUser() && isValidId(sparkId)
+        && existing().ownerId == request.auth.uid;
+    }
+
+    // Collection: blindDates (Timed 5-Minute Blind Date Rooms)
+    match /blindDates/{roomId} {
+      allow get: if isSignedIn() && isValidId(roomId)
+        && request.auth.uid in existing().participantIds;
+      allow list: if isSignedIn()
+        && request.auth.uid in existing().participantIds;
+      allow create: if isVerifiedUser()
+        && isValidId(roomId)
+        && isValidBlindDateRoom(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().isCommunityProfile == false
+        && incoming().status == 'live'
+        && incoming().dilemmasCompleted == 0
+        && incoming().messageCount == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/publicProfiles/$(incoming().partnerId));
+      allow update: if isVerifiedUser()
+        && isValidId(roomId)
+        && isValidBlindDateRoom(incoming())
+        && request.auth.uid in existing().participantIds
+        && incoming().ownerId == existing().ownerId
+        && incoming().participantIds == existing().participantIds
+        && incoming().partnerId == existing().partnerId
+        && incoming().isCommunityProfile == existing().isCommunityProfile
+        && incoming().sparkId == existing().sparkId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && existing().status != 'passed'
+        && (
+          // Action: Progress reveal / dilemma / message count while live or kept
+          (incoming().revealLevel >= existing().revealLevel
+            && incoming().dilemmasCompleted >= existing().dilemmasCompleted
+            && incoming().messageCount >= existing().messageCount
+            && incoming().diff(existing()).affectedKeys().hasOnly(['revealLevel', 'dilemmasCompleted', 'messageCount', 'status', 'updatedAt']))
+        );
+      allow delete: if isVerifiedUser() && isValidId(roomId)
+        && existing().ownerId == request.auth.uid;
+
+      // Subcollection: messages (Master Gate via parent room)
+      match /messages/{messageId} {
+        function getParentRoom() {
+          return get(/databases/$(database)/documents/blindDates/$(roomId));
+        }
+
+        allow get: if isSignedIn()
+          && isValidId(roomId)
+          && isValidId(messageId)
+          && exists(/databases/$(database)/documents/blindDates/$(roomId))
+          && request.auth.uid in getParentRoom().data.participantIds;
+        allow list: if isSignedIn()
+          && isValidId(roomId)
+          && exists(/databases/$(database)/documents/blindDates/$(roomId))
+          && request.auth.uid in getParentRoom().data.participantIds;
+        allow create: if isVerifiedUser()
+          && isValidId(roomId)
+          && isValidId(messageId)
+          && isValidBlindDateMessage(incoming(), roomId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/blindDates/$(roomId))
+          && request.auth.uid in getParentRoom().data.participantIds
+          && getParentRoom().data.status in ['live', 'reveal_ready', 'kept'];
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+
+    // Collection: vouches (Friend Wingman Endorsements)
+    match /vouches/{vouchId} {
+      allow get: if isSignedIn() && isValidId(vouchId) && existing().isPublic == true;
+      allow list: if isSignedIn() && existing().isPublic == true;
+      allow create: if isVerifiedUser()
+        && isValidId(vouchId)
+        && isValidWingmanVouch(incoming())
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/publicProfiles/$(incoming().targetUserId));
+      allow update: if false;
+      allow delete: if isVerifiedUser()
+        && isValidId(vouchId)
+        && (existing().authorId == request.auth.uid || existing().targetUserId == request.auth.uid);
+    }
+  }
+}
