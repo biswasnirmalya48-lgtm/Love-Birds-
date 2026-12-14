@@ -722,7 +722,11 @@ function LoveBirdsWorkspace() {
               CLOSE
             </button>
           </div>
-          <SignIn routing="hash" />
+          <SignIn
+            routing="hash"
+            fallbackRedirectUrl="/"
+            signUpFallbackRedirectUrl="/"
+          />
         </div>
       )}
     </div>
