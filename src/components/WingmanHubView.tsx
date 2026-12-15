@@ -333,7 +333,7 @@ export function WingmanHubView({
             </h2>
             {receivedVouches.length === 0 ? (
               <p className="mt-2 text-sm font-bold italic uppercase tracking-wide text-[#353334]/75">
-                NO NOTES YET. COPY YOUR CODE ABOVE TO RECEIVE ONE.
+                NO NOTES YET. COPY YOUR CODE ABOVE TO GET ONE.
               </p>
             ) : (
               <div className="mt-4 divide-y-2 divide-[#353334]/15">

@@ -77,7 +77,7 @@ export function DiscoverView({
           transition={{ delay: 0.2 }}
           className="mt-3 text-base sm:text-lg font-bold uppercase tracking-wide text-[#353334] max-w-md"
         >
-          SIGN IN TO HEAR REAL VOICE INTROS &amp; START 5-MINUTE BLIND DATES.
+          SIGN IN TO HEAR REAL VOICE INTROS AND START 5-MINUTE BLIND DATES.
         </motion.p>
         <motion.button
           type="button"
@@ -118,7 +118,7 @@ export function DiscoverView({
         <div
           role="group"
           aria-label="Filter people"
-          className="inline-flex items-center gap-2 self-start md:self-auto"
+          className="grid w-full grid-cols-3 gap-2 md:w-auto md:inline-flex md:items-center md:gap-2 md:self-auto"
         >
           {(
             [
@@ -133,7 +133,7 @@ export function DiscoverView({
               whileHover={{ scale: 1.06, y: -2 }}
               whileTap={{ scale: 0.93 }}
               onClick={() => setFilter(item.id)}
-              className={`min-h-[42px] px-4 py-1.5 rounded-[10px] text-xs sm:text-sm font-bold uppercase tracking-wider whitespace-nowrap shrink-0 ${
+              className={`min-h-[44px] w-full md:w-auto px-3 sm:px-4 py-1.5 rounded-[10px] text-[11px] sm:text-sm font-bold uppercase tracking-wider whitespace-nowrap shrink-0 ${
                 filter === item.id ? 'ink-btn' : 'stamp-box'
               }`}
             >
@@ -156,7 +156,7 @@ export function DiscoverView({
             className="mt-5 font-poster text-4xl sm:text-5xl uppercase text-[#353334] leading-none"
           />
           <p className="mt-3 text-base font-bold uppercase tracking-wide text-[#353334]/85 leading-relaxed">
-            ZERO BOTS. INVITE A FRIEND SO REAL PROFILES APPEAR LIVE.
+            ZERO BOTS. INVITE A FRIEND SO REAL PROFILES APPEAR.
           </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <motion.button

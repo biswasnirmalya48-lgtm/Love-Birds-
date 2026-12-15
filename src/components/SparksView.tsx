@@ -143,7 +143,7 @@ export function SparksView({
             className="mt-5 font-poster text-4xl sm:text-5xl uppercase text-[#353334] leading-none"
           />
           <p className="mt-3 text-base font-bold uppercase tracking-wide text-[#353334]/85">
-            PICK A MEMBER IN DISCOVER TO START A 24-HOUR CLOCK.
+            PICK A MEMBER IN DISCOVER TO START A 24-HOUR SPARK.
           </p>
           <motion.button
             type="button"

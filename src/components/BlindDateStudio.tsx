@@ -437,7 +437,7 @@ export function BlindDateStudio({
               </span>
               <span className="mt-1 inline-flex items-center gap-1 text-[10px] sm:text-xs font-bold italic uppercase tracking-wider">
                 {copiedLink ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                {copiedLink ? 'LINK COPIED' : 'COPY APP LINK'}
+                {copiedLink ? 'LINK COPIED' : 'COPY INVITE LINK'}
               </span>
             </motion.button>
           </div>
@@ -486,7 +486,7 @@ export function BlindDateStudio({
             >
               <p className="font-poster text-lg sm:text-2xl uppercase tracking-wide text-[#353334]">
                 {discoverableProfiles.length > 0
-                  ? 'START A 5-MINUTE ROOM OR JOIN BY CODE'
+                  ? 'START A 5-MIN ROOM OR JOIN BY CODE'
                   : 'ENTER A FRIEND CODE TO START A LIVE ROOM'}
               </p>
 
@@ -511,7 +511,7 @@ export function BlindDateStudio({
                     onClick={onNavigateDiscover}
                     className="white-btn w-full sm:w-auto justify-center min-h-[50px] px-6 py-2.5 rounded-[10px] font-poster text-lg uppercase tracking-wider inline-flex items-center gap-2 whitespace-nowrap"
                   >
-                    DISCOVER ({discoverableProfiles.length})
+                    DISCOVER
                     <ArrowRight className="w-4 h-4" />
                   </motion.button>
                 </div>
