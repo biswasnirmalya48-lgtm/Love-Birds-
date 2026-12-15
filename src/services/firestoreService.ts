@@ -621,6 +621,20 @@ export async function updateBlindDateRoomDoc(
   if (error) console.error('Failed updating room:', error.message);
 }
 
+export async function closeBlindDateRoomDoc(
+  roomId: string
+): Promise<void> {
+  const { error } = await supabase
+    .from('blind_date_rooms')
+    .update({
+      status: 'passed',
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', roomId);
+
+  if (error) console.error('Failed closing room:', error.message);
+}
+
 export function subscribeRoomMessages(
   roomId: string,
   onUpdate: (messages: BlindDateMessageItem[]) => void

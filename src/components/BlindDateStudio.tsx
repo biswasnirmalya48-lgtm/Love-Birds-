@@ -51,6 +51,7 @@ interface BlindDateStudioProps {
   ) => Promise<void>;
   onKeepSpark: () => Promise<void>;
   onPassGracefully: () => Promise<void>;
+  onCloseRoom: () => Promise<void>;
   onPromptSignIn: () => void;
   onNavigateDiscover: () => void;
 }
@@ -78,6 +79,7 @@ export function BlindDateStudio({
   onCompleteDilemma,
   onKeepSpark,
   onPassGracefully,
+  onCloseRoom,
   onPromptSignIn,
   onNavigateDiscover,
 }: BlindDateStudioProps) {
@@ -222,7 +224,7 @@ export function BlindDateStudio({
       >
         {/* Top Interactive White Stamps */}
         <div className="relative w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-start justify-between gap-4 mb-5 lg:mb-0">
+          <div className="grid grid-cols-2 items-start gap-3 mb-5 lg:mb-0 lg:block">
             <motion.button
               type="button"
               onClick={onPromptSignIn}
@@ -236,7 +238,7 @@ export function BlindDateStudio({
               }}
               whileHover={{ scale: 1.08, rotate: -2 }}
               whileTap={{ scale: 0.93 }}
-              className="stamp-box px-4 py-2.5 sm:px-6 sm:py-3.5 text-center leading-tight lg:absolute lg:left-8 lg:top-2 z-10"
+              className="stamp-box w-full lg:w-auto justify-center px-4 py-2.5 sm:px-6 sm:py-3.5 text-center leading-tight lg:absolute lg:left-8 lg:top-2 z-10"
             >
               <span className="block font-poster text-sm sm:text-lg uppercase tracking-wide">
                 5-MINUTE
@@ -261,7 +263,7 @@ export function BlindDateStudio({
               }}
               whileHover={{ scale: 1.08, rotate: 2 }}
               whileTap={{ scale: 0.93 }}
-              className="stamp-box px-4 py-2.5 sm:px-6 sm:py-3.5 text-center leading-tight lg:absolute lg:right-8 lg:top-2 z-10"
+              className="stamp-box w-full lg:w-auto justify-center px-4 py-2.5 sm:px-6 sm:py-3.5 text-center leading-tight lg:absolute lg:right-8 lg:top-2 z-10"
             >
               <span className="block font-poster text-sm sm:text-lg uppercase tracking-wide">
                 VOICE FIRST
@@ -332,7 +334,7 @@ export function BlindDateStudio({
                   onClick={onPromptSignIn}
                   whileHover={{ scale: 1.06, y: -3 }}
                   whileTap={{ scale: 0.93 }}
-                  className="ink-btn min-h-[52px] px-8 py-3 rounded-[10px] font-poster text-lg sm:text-xl uppercase tracking-wider inline-flex items-center gap-2.5 whitespace-nowrap"
+                  className="ink-btn w-full sm:w-auto justify-center min-h-[52px] px-8 py-3 rounded-[10px] font-poster text-lg sm:text-xl uppercase tracking-wider inline-flex items-center gap-2.5 whitespace-nowrap"
                 >
                   CONTINUE TO SIGN IN
                   <motion.span
@@ -379,7 +381,7 @@ export function BlindDateStudio({
       >
         {/* Top Interactive Stamps: Copy Own Code & Copy Invite Link */}
         <div className="relative w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-start justify-between gap-4 mb-5 lg:mb-0">
+          <div className="grid grid-cols-2 items-start gap-3 mb-5 lg:mb-0 lg:block">
             <motion.button
               type="button"
               onClick={() => void handleCopyMyCode()}
@@ -398,7 +400,7 @@ export function BlindDateStudio({
               }}
               whileHover={{ scale: 1.07, rotate: -2 }}
               whileTap={{ scale: 0.93 }}
-              className="stamp-box px-4 py-2.5 sm:px-6 sm:py-3.5 text-center leading-tight lg:absolute lg:left-8 lg:top-2 z-10 disabled:opacity-50"
+              className="stamp-box w-full lg:w-auto justify-center px-4 py-2.5 sm:px-6 sm:py-3.5 text-center leading-tight lg:absolute lg:left-8 lg:top-2 z-10 disabled:opacity-50"
             >
               <span className="block font-poster text-sm sm:text-lg uppercase tracking-wide tabular-timer">
                 {myCode || 'YOUR CODE'}
@@ -426,7 +428,7 @@ export function BlindDateStudio({
               }}
               whileHover={{ scale: 1.07, rotate: 2 }}
               whileTap={{ scale: 0.93 }}
-              className="stamp-box px-4 py-2.5 sm:px-6 sm:py-3.5 text-center leading-tight lg:absolute lg:right-8 lg:top-2 z-10"
+              className="stamp-box w-full lg:w-auto justify-center px-4 py-2.5 sm:px-6 sm:py-3.5 text-center leading-tight lg:absolute lg:right-8 lg:top-2 z-10"
             >
               <span className="block font-poster text-sm sm:text-lg uppercase tracking-wide">
                 INVITE
@@ -490,14 +492,14 @@ export function BlindDateStudio({
 
               {/* Purposeful Action Buttons */}
               {discoverableProfiles.length > 0 && (
-                <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                <div className="mt-5 grid w-full max-w-md grid-cols-1 gap-2.5 sm:flex sm:w-auto sm:max-w-none sm:flex-wrap sm:items-center sm:justify-center sm:gap-3">
                   <motion.button
                     type="button"
                     disabled={Boolean(launchingUid)}
                     whileHover={{ scale: 1.06, y: -2 }}
                     whileTap={{ scale: 0.93 }}
                     onClick={() => void handleQuickBlindMatch()}
-                    className="ink-btn min-h-[50px] px-7 py-2.5 rounded-[10px] font-poster text-lg uppercase tracking-wider inline-flex items-center gap-2 whitespace-nowrap"
+                    className="ink-btn w-full sm:w-auto justify-center min-h-[50px] px-7 py-2.5 rounded-[10px] font-poster text-lg uppercase tracking-wider inline-flex items-center gap-2 whitespace-nowrap"
                   >
                     <Shuffle className="w-4 h-4" />
                     {launchingUid ? 'OPENING...' : 'SURPRISE MATCH'}
@@ -507,7 +509,7 @@ export function BlindDateStudio({
                     whileHover={{ scale: 1.06, y: -2 }}
                     whileTap={{ scale: 0.93 }}
                     onClick={onNavigateDiscover}
-                    className="white-btn min-h-[50px] px-6 py-2.5 rounded-[10px] font-poster text-lg uppercase tracking-wider inline-flex items-center gap-2 whitespace-nowrap"
+                    className="white-btn w-full sm:w-auto justify-center min-h-[50px] px-6 py-2.5 rounded-[10px] font-poster text-lg uppercase tracking-wider inline-flex items-center gap-2 whitespace-nowrap"
                   >
                     DISCOVER ({discoverableProfiles.length})
                     <ArrowRight className="w-4 h-4" />
@@ -535,7 +537,7 @@ export function BlindDateStudio({
                   disabled={codeBusy || !inviteCode.trim()}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.93 }}
-                  className="ink-btn min-h-[48px] px-6 py-2.5 rounded-[10px] font-poster text-base uppercase tracking-wider disabled:opacity-45 whitespace-nowrap shrink-0"
+                  className="ink-btn w-full sm:w-auto justify-center min-h-[48px] px-6 py-2.5 rounded-[10px] font-poster text-base uppercase tracking-wider disabled:opacity-45 whitespace-nowrap shrink-0"
                 >
                   {codeBusy ? 'JOINING...' : 'JOIN ROOM'}
                 </motion.button>
@@ -713,6 +715,18 @@ export function BlindDateStudio({
               {dilemmaOpen ? 'CLOSE GAME' : 'PLAY GAME +20%'}
             </motion.button>
           )}
+
+          {!isClosedPassed && (
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.06 }}
+              whileTap={{ scale: 0.92 }}
+              onClick={() => void onCloseRoom()}
+              className="stamp-box min-h-[42px] px-5 py-2 rounded-[10px] font-poster text-sm sm:text-base uppercase tracking-wider whitespace-nowrap shrink-0"
+            >
+              CLOSE ROOM
+            </motion.button>
+          )}
         </div>
       </motion.div>
 
@@ -871,13 +885,24 @@ export function BlindDateStudio({
           {/* Open Messages Stream with Directional Spring Pops */}
           <div className="flex-1 overflow-y-auto pb-5 space-y-4 max-h-[430px]">
             {messages.length === 0 ? (
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="py-12 text-center font-poster text-xl uppercase text-[#353334]/75"
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+                className="py-12 text-center"
               >
-                SAY HI TO {firstName} TO START CLEARING THE PHOTO.
-              </motion.p>
+                <p className="font-poster text-xl uppercase text-[#353334]/75">
+                  SAY HI TO {firstName} TO START CLEARING THE PHOTO.
+                </p>
+                <motion.p
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.2 }}
+                  className="mt-3 text-sm font-bold uppercase tracking-wider text-[#353334]/60"
+                >
+                  MESSAGES APPEAR HERE AS THE PHOTO CLEARS.
+                </motion.p>
+              </motion.div>
             ) : (
               <AnimatePresence initial={false}>
                 {messages.map((msg) => {
@@ -900,19 +925,23 @@ export function BlindDateStudio({
                   return (
                     <motion.div
                       key={msg.id}
-                      initial={{ opacity: 0, x: isOwn ? 28 : -28, scale: 0.9 }}
-                      animate={{ opacity: 1, x: 0, scale: 1 }}
-                      transition={{ type: 'spring', stiffness: 360, damping: 24 }}
+                      initial={{ opacity: 0, x: isOwn ? 32 : -32, scale: 0.92, y: isOwn ? 8 : -8 }}
+                      animate={{ opacity: 1, x: 0, scale: 1, y: 0 }}
+                      transition={{ type: 'spring', stiffness: 380, damping: 26 }}
                       className={`flex flex-col ${isOwn ? 'items-end' : 'items-start'}`}
                     >
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#353334]/70 mb-1 px-1">
+                      <span
+                        className={`text-[11px] font-bold uppercase tracking-wider mb-1.5 px-1 ${
+                          isOwn ? 'text-white/70' : 'text-[#353334]/80'
+                        }`}
+                      >
                         {isOwn ? 'You' : msg.senderName}
                       </span>
                       <div
-                        className={`max-w-[82%] rounded-[14px] px-4 py-3 text-base font-medium leading-relaxed shadow-xs ${
+                        className={`max-w-[84%] rounded-2xl px-4 py-3.5 text-base leading-relaxed shadow-sm ${
                           isOwn
-                            ? 'bg-white text-[#353334] rounded-br-xs'
-                            : 'bg-[#353334] text-white rounded-bl-xs'
+                            ? 'bg-white text-[#353334] rounded-br-xs border border-white/40'
+                            : 'bg-[#353334] text-white rounded-bl-xs border border-white/10'
                         }`}
                       >
                         {msg.text}
@@ -971,20 +1000,33 @@ export function BlindDateStudio({
               </form>
             </div>
           ) : (
-            <div className="pt-4 border-t-2 border-[#353334]/20 flex items-center justify-between gap-4">
-              <p className="text-sm font-bold uppercase tracking-wider text-[#353334]">
-                CHAT CLOSED KINDLY.
-              </p>
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+              className="pt-4 border-t-2 border-[#353334]/20 flex items-center justify-between gap-4"
+            >
+              <div>
+                <p className="text-sm font-bold uppercase tracking-wider text-[#353334]">
+                  ROOM CLOSED.
+                </p>
+                <p className="mt-0.5 text-xs font-bold uppercase tracking-wider text-[#353334]/60">
+                  {activeRoom.status === 'passed' ? 'No more messages in this room.' : 'This room has ended.'}
+                </p>
+              </div>
               <motion.button
                 type="button"
-                whileHover={{ scale: 1.05 }}
+                whileHover={{ scale: 1.06 }}
                 whileTap={{ scale: 0.94 }}
-                onClick={onNavigateDiscover}
-                className="ink-btn min-h-[44px] px-5 py-2 rounded-[10px] font-poster text-base uppercase tracking-wider whitespace-nowrap"
+                onClick={() => {
+                  void onNavigateDiscover();
+                }}
+                className="ink-btn min-h-[46px] px-6 py-2.5 rounded-[10px] font-poster text-base uppercase tracking-wider inline-flex items-center gap-2 whitespace-nowrap"
               >
                 OPEN DISCOVER
+                <ArrowRight className="w-4 h-4" />
               </motion.button>
-            </div>
+            </motion.div>
           )}
         </div>
       </div>

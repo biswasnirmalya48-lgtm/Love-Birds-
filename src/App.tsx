@@ -9,6 +9,7 @@ import { Compass, Flame, MessageCircleHeart, ShieldCheck, UserRound } from 'luci
 import { AnimatePresence, motion } from 'motion/react';
 import {
   addBlindDateMessageDoc,
+  closeBlindDateRoomDoc,
   createBlindDateRoomDoc,
   createSparkDoc,
   createWingmanVouchDoc,
@@ -150,6 +151,16 @@ function LoveBirdsWorkspace() {
   useEffect(() => {
     stopActiveVoiceClip();
   }, [activeTab]);
+
+  const signedInCount = uid ? liveProfiles.length + 1 : 0;
+
+  const peopleToShow = useMemo(() => {
+    if (!uid) return [];
+    if (signedInCount <= 1) return [];
+    if (signedInCount === 2) return liveProfiles.slice(0, 1);
+    if (signedInCount >= 3) return liveProfiles.slice(0, 2);
+    return liveProfiles;
+  }, [uid, liveProfiles, signedInCount]);
 
   const activePartnerProfile = useMemo((): PublicProfile | null => {
     if (!activeRoom || !uid) return null;
@@ -349,6 +360,12 @@ function LoveBirdsWorkspace() {
     showToast(`Full photo unlocked with ${activePartnerProfile.displayName.split(' ')[0]}!`);
   };
 
+  const handleCloseRoom = async () => {
+    if (!uid || !activeRoom) return;
+    await closeBlindDateRoomDoc(activeRoom.id);
+    showToast('Room closed.');
+  };
+
   const handlePassGracefully = async () => {
     if (!uid || !activeRoom) return;
     await updateBlindDateRoomDoc(activeRoom.id, {
@@ -479,9 +496,9 @@ function LoveBirdsWorkspace() {
         initial={{ y: -32, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-        className="sticky top-0 z-30 h-18 bg-[#F67772]/95 backdrop-blur-xs border-b-2 border-[#353334]/15"
+        className="sticky top-0 z-30 h-16 md:h-18 bg-[#F67772]/95 backdrop-blur-xs border-b-2 border-[#353334]/15"
       >
-        <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-6">
+        <div className="max-w-6xl mx-auto h-full px-5 sm:px-6 lg:px-8 flex items-center justify-between gap-3 md:gap-6">
           {/* Zone 1: Chunky Hand-Lettered Wordmark */}
           <motion.button
             type="button"
@@ -490,7 +507,7 @@ function LoveBirdsWorkspace() {
             whileTap={{ scale: 0.94 }}
             className="flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
-            <span className="font-poster text-2xl sm:text-3xl uppercase tracking-wide text-[#353334] leading-none">
+            <span className="font-poster text-xl sm:text-3xl uppercase tracking-wide text-[#353334] leading-none">
               LOVEBIRDS
             </span>
           </motion.button>
@@ -545,10 +562,10 @@ function LoveBirdsWorkspace() {
               onClick={() => setDrawerOpen(true)}
               whileHover={{ scale: 1.05, rotate: 1 }}
               whileTap={{ scale: 0.93 }}
-              className="stamp-box min-h-[42px] px-4 py-1.5 text-xs sm:text-sm font-bold uppercase tracking-wider inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+              className="stamp-box min-h-[44px] px-3.5 sm:px-4 py-1.5 text-[11px] sm:text-sm font-bold uppercase tracking-wider inline-flex items-center gap-2 whitespace-nowrap shrink-0"
             >
               <UserRound className="w-4 h-4" />
-              <span className="max-w-[120px] truncate">
+              <span className="max-w-[86px] sm:max-w-[120px] truncate">
                 {userProfile ? userProfile.displayName.split(' ')[0] : 'Sign In'}
               </span>
             </motion.button>
@@ -570,7 +587,7 @@ function LoveBirdsWorkspace() {
                 activeRoom={activeRoom}
                 partnerProfile={activePartnerProfile}
                 currentUserProfile={userProfile}
-                discoverableProfiles={liveProfiles}
+                discoverableProfiles={peopleToShow}
                 messages={liveMessages}
                 rooms={liveRooms}
                 vouches={liveVouches}
@@ -583,6 +600,7 @@ function LoveBirdsWorkspace() {
                 onCompleteDilemma={handleCompleteDilemma}
                 onKeepSpark={handleKeepSpark}
                 onPassGracefully={handlePassGracefully}
+                onCloseRoom={handleCloseRoom}
                 onPromptSignIn={() => setDrawerOpen(true)}
                 onNavigateDiscover={() => setActiveTab('discover')}
               />
@@ -590,7 +608,7 @@ function LoveBirdsWorkspace() {
 
             {activeTab === 'discover' && (
               <DiscoverView
-                profiles={liveProfiles}
+                profiles={peopleToShow}
                 sparks={liveSparks}
                 vouches={liveVouches}
                 isSignedIn={Boolean(uid)}
@@ -641,7 +659,7 @@ function LoveBirdsWorkspace() {
       {/* Crisp Charcoal Docked Mobile Navigation with Spring Active Indicator */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-[#353334] border-t-2 border-[#262425] grid grid-cols-4 items-center px-2"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#353334] border-t-2 border-[#262425] grid grid-cols-4 items-stretch px-2 pb-[env(safe-area-inset-bottom)]"
       >
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -652,7 +670,7 @@ function LoveBirdsWorkspace() {
               type="button"
               onClick={() => setActiveTab(item.id)}
               whileTap={{ scale: 0.88 }}
-              className={`relative min-h-[48px] flex flex-col items-center justify-center gap-1 transition-colors ${
+              className={`relative min-h-[64px] flex flex-col items-center justify-center gap-1 transition-colors ${
                 active ? 'text-[#F67772]' : 'text-white/70 hover:text-white'
               }`}
             >
@@ -701,7 +719,7 @@ function LoveBirdsWorkspace() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.9 }}
             transition={{ type: 'spring', stiffness: 380, damping: 22 }}
-            className="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 max-w-sm rounded-[10px] bg-[#353334] text-white border-2 border-white px-5 py-3 text-sm font-bold uppercase tracking-wide shadow-xl"
+            className="fixed bottom-24 md:bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-50 max-w-sm sm:mx-0 mx-auto rounded-[10px] bg-[#353334] text-white border-2 border-white px-5 py-3 text-center text-xs sm:text-sm font-bold uppercase tracking-wide shadow-xl"
           >
             {toast}
           </motion.div>
@@ -709,7 +727,7 @@ function LoveBirdsWorkspace() {
       </AnimatePresence>
 
       {clerkPanelOpen && (
-        <div className="fixed inset-0 z-[70] flex flex-col items-center justify-center gap-4 overflow-y-auto bg-[#353334]/95 px-4 py-8 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[70] flex flex-col items-center justify-center gap-4 overflow-y-auto bg-[#353334]/95 px-4 py-8 pb-[calc(2rem+env(safe-area-inset-bottom))] backdrop-blur-sm">
           <div className="flex w-full max-w-md items-center justify-between gap-4">
             <span className="font-poster text-xl uppercase text-white">
               Sign in to LoveBirds
