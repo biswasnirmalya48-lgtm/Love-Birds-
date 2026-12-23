@@ -77,3 +77,7 @@ supabase/schema.sql          Database schema and row level security
 - Rooms and sparks are visible only to their participants.
 - Wingman vouches cannot be written for yourself.
 - This is a student project. Meet new people in public places and use your own judgment.
+
+## License
+
+MIT License. Copyright (c) 2026 Nirmalya Biswas. See [LICENSE](LICENSE) for the full text.
